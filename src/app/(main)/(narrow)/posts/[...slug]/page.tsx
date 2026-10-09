@@ -5,21 +5,23 @@ import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
-  return allPosts.map((post) => ({
-    slug: post._raw.flattenedPath.split("/"),
-  }));
+  return allPosts
+    .filter((post) => post.published)
+    .map((post) => ({
+      slug: post._raw.flattenedPath.replace("posts/", "").split("/"),
+    }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string[] };
+  params: Promise<{ slug: string[] }>;
 }): Promise<Metadata> {
+  const { slug } = await params;
   const post = allPosts.find(
-    (post) =>
-      post._raw.flattenedPath.replace("posts/", "") === params.slug.join("/"),
+    (post) => post._raw.flattenedPath.replace("posts/", "") === slug.join("/"),
   );
-  if (!post) return { title: "404 - Max Wiseman" };
+  if (!post || !post.published) return { title: "404 - Max Wiseman" };
   return {
     title: `${post?.title} - Max Wiseman`,
   };
@@ -28,16 +30,16 @@ export async function generateMetadata({
 export default async function Page({
   params,
 }: {
-  params: { slug: string[] };
+  params: Promise<{ slug: string[] }>;
 }): Promise<React.ReactElement> {
   // Find the post for the current page.
+  const { slug } = await params;
   const post = allPosts.find(
-    (post) =>
-      post._raw.flattenedPath.replace("posts/", "") === params.slug.join("/"),
+    (post) => post._raw.flattenedPath.replace("posts/", "") === slug.join("/"),
   );
 
   // 404 if the post does not exist.
-  if (!post) notFound();
+  if (!post || !post.published) notFound();
 
   return (
     <div>

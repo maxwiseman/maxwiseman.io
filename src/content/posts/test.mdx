@@ -1,9 +1,11 @@
 ---
+published: false
 title: "Lorem ipsum dolor sit amet proident proident"
 date: "2024-3-31"
 ---
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 Amet fugiat ut irure. Aliquip enim esse cillum nulla magna cillum id. Voluptate in anim anim qui exercitation anim duis. Irure mollit dolore elit voluptate enim labore tempor est enim enim minim.
 
@@ -26,20 +28,24 @@ Qui magna [duis](https://google.com) id culpa eu ullamco mollit occaecat id culp
 export const MyDynamicButton = () => {
   const [count, setCount] = useState(0);
   return (
-    <Button className='mb-4' onClick={() => setCount(count + 1)}>Clicked {count} times!</Button>
+    <Button className="mb-4" onClick={() => setCount(count + 1)}>
+      Clicked {count} times!
+    </Button>
   );
 };
 
-<div className='my-4'><Button variant='outline'>Test Hello</Button></div>
+<div className="my-4">
+  <Button variant="outline">Test Hello</Button>
+</div>
 <MyDynamicButton />
 
 ```ts "input" title="app/index.ts" {2}
 export default function test(input: string): string {
-  return input
+  return input;
 }
 
 export default function test(input: string): string {
-  return input
+  return input;
 }
 ```
 

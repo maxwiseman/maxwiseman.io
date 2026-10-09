@@ -1,11 +1,10 @@
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
-import { defineDocumentType, makeSource } from "contentlayer/source-files";
+import { defineDocumentType, makeSource } from "contentlayer2/source-files";
 import rehypePrettyCode, { type Options } from "rehype-pretty-code";
 import { promises as fs } from "fs";
 import path from "path";
-import { type RepoData } from "@/app/(main)/(narrow)/projects/[...slug]/github-widget";
 
 export const Misc = defineDocumentType(() => ({
   name: "Misc",
@@ -108,8 +107,13 @@ export const Project = defineDocumentType(() => ({
   contentType: "mdx",
   fields: {
     published: { type: "boolean", required: false, default: true },
+    featured: { type: "boolean", required: false, default: false },
     title: { type: "string", required: true },
-    repo: { type: "string", required: true },
+    repo: { type: "string", required: false },
+    link: { type: "string", required: false },
+    description: { type: "string", required: false },
+    status: { type: "string", required: false },
+    order: { type: "number", required: false, default: 100 },
     tech: {
       type: "list",
       required: true,
@@ -133,22 +137,12 @@ export const Project = defineDocumentType(() => ({
       type: "string",
       resolve: (project) => `/${project._raw.flattenedPath}`,
     },
-    repoData: {
-      type: "json",
-      resolve: async (project) => {
-        const projectData = await fetch(
-          `https://api.github.com/repos/${project.repo}`,
-        ).then(async (res) => {
-          return (await res.json()) as RepoData;
-        });
-        return projectData;
-      },
-    },
   },
 }));
 
 export default makeSource({
   contentDirPath: "src/content",
+  contentDirExclude: ["experiments/ui/README.md"],
   documentTypes: [Post, Project, Misc, UI],
   mdx: {
     remarkPlugins: [remarkGfm],

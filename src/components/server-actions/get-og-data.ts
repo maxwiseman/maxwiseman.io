@@ -1,6 +1,6 @@
 "use server";
 import scraperLite from "open-graph-scraper-lite";
-import { type OpenGraphScraperOptions } from "open-graph-scraper-lite/dist/lib/types";
+type OpenGraphScraperOptions = Parameters<typeof scraperLite>[0];
 
 export async function getOgData(
   options: OpenGraphScraperOptions & { url: string },

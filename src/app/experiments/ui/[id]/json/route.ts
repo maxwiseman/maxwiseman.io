@@ -5,9 +5,13 @@ import { type NextRequest } from "next/server";
 
 export const dynamic = "force-static";
 
-export async function GET(req: NextRequest, data: { params: { id: string } }) {
+export async function GET(
+  req: NextRequest,
+  data: { params: Promise<{ id: string }> },
+) {
+  const { id } = await data.params;
   const componentData = allUIComponents.filter(
-    (component) => component.componentId === data.params.id,
+    (component) => component.componentId === id,
   )[0];
 
   if (!componentData) notFound();
@@ -21,7 +25,7 @@ export async function GET(req: NextRequest, data: { params: { id: string } }) {
     ),
     files: [
       {
-        path: `ui/${data.params.id}.tsx`,
+        path: `ui/${id}.tsx`,
         content: componentData.componentCode,
         type: "registry:ui",
         target: "",

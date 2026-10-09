@@ -4,7 +4,7 @@ import Exif, { type ExifData } from "exif";
 import fs from "fs";
 import { notFound } from "next/navigation";
 import path from "path";
-import { MetadataItem } from "../../@modal/(.)details/[photoId]/page";
+import { MetadataItem } from "@/components/metadata-item";
 import {
   IconAperture,
   IconBrightnessUp,
@@ -19,10 +19,11 @@ import { capitalize } from "@/lib/utils";
 export default async function PhotoPage({
   params,
 }: {
-  params: { photoId: string };
+  params: Promise<{ photoId: string }>;
 }) {
   const images = fs.readdirSync(path.join(process.cwd(), "/public/gallery"));
-  const imageFile = images.find((image) => image.startsWith(params.photoId));
+  const { photoId } = await params;
+  const imageFile = images.find((image) => image.startsWith(photoId));
   if (!imageFile) notFound();
 
   const ExifReader = new Exif.ExifImage();

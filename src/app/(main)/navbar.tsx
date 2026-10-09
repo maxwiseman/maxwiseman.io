@@ -25,10 +25,10 @@ export function Navbar() {
             Projects
           </Link>
           <Link
-            href="/posts"
+            href="mailto:max@maxwiseman.io"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
-            Posts
+            Contact
           </Link>
           <Link
             href="/experiments"

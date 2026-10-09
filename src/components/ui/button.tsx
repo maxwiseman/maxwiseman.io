@@ -37,7 +37,8 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
@@ -45,7 +46,8 @@ export interface ButtonProps
 }
 
 export interface LinkButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
@@ -62,7 +64,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             "h-4 overflow-hidden transition-[width]",
             !props.loading ? "mr-2 w-4" : "mr-0 w-0",
             { "mr-0": size === "icon" },
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- this will either be a string or it wont be defined
+
             props.icon.props?.className,
           ),
         })
@@ -113,7 +115,7 @@ const LinkButton = React.forwardRef<HTMLButtonElement, LinkButtonProps>(
           className: cn(
             "h-4 w-4 mr-2",
             { "mr-0": size === "icon" },
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- this will either be a string or it wont be defined
+
             props.icon.props?.className,
           ),
         })

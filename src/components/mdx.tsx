@@ -1,10 +1,8 @@
-/* eslint-disable react-hooks/rules-of-hooks -- These are react functions, they just aren't named */
 "use client";
 
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import * as React from "react";
 import Image from "next/image";
-import { useMDXComponent } from "next-contentlayer/hooks";
+import { useMDXComponent } from "next-contentlayer2/hooks";
 
 import { cn } from "@/lib/utils";
 import Children from "react-children-utilities";
@@ -16,6 +14,8 @@ import { Step, Steps } from "./ui/steps";
 import { ComponentCode } from "@/app/experiments/ui/component-code";
 import { SiteScreenshot } from "./site-screenshot";
 import Link from "next/link";
+
+const emptyGlobals: Record<string, unknown> = {};
 
 const mdxComponents = {
   h1: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
@@ -246,10 +246,15 @@ if (typeof process === 'undefined') {
   globalThis.process = { env: {} }
 }
 `;
-  const Component = useMDXComponent(codePrefix + props.code, props.globals);
+  const Component = useMDXComponent(
+    codePrefix + props.code,
+    props.globals ?? emptyGlobals,
+  );
 
   return (
     <div className="mdx">
+      {/* useMDXComponent memoizes the compiled component by code and globals. */}
+      {/* eslint-disable-next-line react-hooks/static-components */}
       <Component components={mdxComponents} />
     </div>
   );

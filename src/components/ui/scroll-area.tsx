@@ -18,11 +18,9 @@ const ScrollArea = React.forwardRef<
     className={cn("relative overflow-hidden", className)}
     style={{
       maskImage:
-        // eslint-disable-next-line no-nested-ternary -- prettier is good
         scrollShadow === "bottom"
           ? scrollShadowBottom
-          : // eslint-disable-next-line no-nested-ternary -- prettier is good
-            scrollShadow === "top"
+          : scrollShadow === "top"
             ? scrollShadowTop
             : scrollShadow === "y"
               ? scrollShadowY

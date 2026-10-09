@@ -7,13 +7,14 @@ import { allUIComponents } from "contentlayer/generated";
 import { CodeBlock } from "@/components/code";
 import { siteURL } from "@/lib/utils";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
-}): Metadata {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
   const component = allUIComponents.find(
-    (component) => component.componentId === params.id,
+    (component) => component.componentId === id,
   );
 
   return {
@@ -28,10 +29,13 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function Page({ params }: { params: { id: string } }) {
-  const markdownContent = allUIComponents.find(
-    (val) => val.componentId === params.id,
-  );
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const markdownContent = allUIComponents.find((val) => val.componentId === id);
 
   if (!markdownContent) notFound();
 
@@ -83,7 +87,7 @@ export default async function Page({ params }: { params: { id: string } }) {
         />
       </div>
       {markdownContent ? <Mdx code={markdownContent.body.code} /> : null}
-      {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+      {}
       {markdownContent.examples.length > 1 && (
         <h2
           id="usage"
@@ -93,7 +97,7 @@ export default async function Page({ params }: { params: { id: string } }) {
           Usage
         </h2>
       )}
-      {/* eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */}
+      {}
       {markdownContent.examples.map((example: string) => (
         <ComponentExample
           key={example}

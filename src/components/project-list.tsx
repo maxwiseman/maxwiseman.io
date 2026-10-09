@@ -1,51 +1,36 @@
 import { allProjects } from "contentlayer/generated";
 import Link from "next/link";
 import { Card } from "./ui/card";
-import { LinkButton } from "./ui/button";
-import { IconBrandGithub, IconLink } from "@tabler/icons-react";
-import { type RepoData } from "@/app/(main)/(narrow)/projects/[...slug]/github-widget";
 
-export function ProjectList() {
+export function ProjectList({ featuredOnly = false }: { featuredOnly?: boolean }) {
+  const projects = allProjects
+    .filter((project) => project.published && (!featuredOnly || project.featured))
+    .sort((a, b) => a.order - b.order);
+
   return (
-    <div className="mt-6 flex flex-col gap-2">
-      {allProjects.map((project) =>
-        project.published ? (
-          <div key={project._id} className="relative">
-            <Link href={project.url}>
-              <Card className="flex flex-row items-center justify-between p-4">
-                <div>
-                  <h6 className="line-clamp-1 font-bold">{project.title}</h6>
-                  <p className="line-clamp-1 text-muted-foreground">
-                    {project.repo}
-                  </p>
-                </div>
-                <div className="min-w-20 shrink-0" />
-              </Card>
-            </Link>
-            <div className="absolute right-4 top-1/2 flex -translate-y-1/2 gap-2">
-              <LinkButton
-                href={`https://github.com/${project.repo}`}
-                target="_blank"
-                size={"icon"}
-                variant={"outline"}
-                icon={<IconBrandGithub />}
-              />
-              {(project.repoData as RepoData).homepage !== undefined &&
-              (project.repoData as RepoData).homepage !== "" ? (
-                <LinkButton
-                  href={(project.repoData as RepoData).homepage ?? ""}
-                  target="_blank"
-                  size={"icon"}
-                  variant={"outline"}
-                  icon={<IconLink />}
-                />
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <></>
-        ),
-      )}
+    <div className="mt-6 flex flex-col gap-4">
+      {projects.map((project) => (
+        <Link
+          key={project._id}
+          href={project.url}
+          className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <Card className="p-5 transition-colors hover:bg-muted/50">
+            {project.status && (
+              <span className="text-xs font-medium text-muted-foreground">
+                {project.status}
+              </span>
+            )}
+            <h3 className="mt-2 text-xl font-semibold">{project.title}</h3>
+            <p className="mt-2 leading-relaxed text-muted-foreground">
+              {project.description}
+            </p>
+            <span className="mt-4 inline-block text-sm font-medium">
+              About the project <span aria-hidden="true">→</span>
+            </span>
+          </Card>
+        </Link>
+      ))}
     </div>
   );
 }

@@ -66,7 +66,7 @@ export default function Page(): React.ReactElement {
             <td className="key">ATA</td>
             <td className="key">Rem.</td>
           </tr>
-          {/* eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- It's just to iterate over */}
+          {}
           {[...Array(isNaN(rows) ? 1 : rows)].map((_, i) => (
             <FlightRow key={i} />
           ))}

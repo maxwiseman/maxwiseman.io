@@ -24,17 +24,16 @@ export function GithubWidget({
   function calculateTime(): string {
     return moment(commitData[0]?.commit.author.date).fromNow();
   }
-  const timeIntervalRef = useRef<NodeJS.Timeout>();
+  const [time, setTime] = useState<string>(() => calculateTime());
+  const timeIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined);
   useEffect(() => {
     timeIntervalRef.current = setInterval(() => {
       setTime(calculateTime());
     }, 1000);
-    // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression -- this is fine
+
     return () => clearInterval(timeIntervalRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- this is also fine
   }, [commitData[0]?.commit.author.date]);
-
-  const [time, setTime] = useState<string>(() => calculateTime());
 
   return (
     <div {...props}>

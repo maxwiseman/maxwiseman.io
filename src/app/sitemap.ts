@@ -3,9 +3,11 @@ import { type MetadataRoute } from "next";
 import { allExperiments } from "./experiments/experiments";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const recentPost = allPosts.sort(
-    (a, b) => new Date(b.date).getUTCDate() - new Date(a.date).getUTCDate(),
-  )[0];
+  const recentPost = allPosts
+    .filter((post) => post.published)
+    .sort(
+      (a, b) => new Date(b.date).getUTCDate() - new Date(a.date).getUTCDate(),
+    )[0];
 
   return [
     {
@@ -32,36 +34,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
-    ...allPosts.map(
-      (post): sitemapProperty => ({
+    ...allPosts
+      .filter((post) => post.published)
+      .map((post): sitemapProperty => ({
         url: `https://maxwiseman.io${post.url}`,
         lastModified: post.date,
         changeFrequency: "weekly",
         priority: 0.5,
-      }),
-    ),
-    ...allProjects.map(
-      (project): sitemapProperty => ({
+      })),
+    ...allProjects
+      .filter((project) => project.published)
+      .map((project): sitemapProperty => ({
         url: `https://maxwiseman.io${project.url}`,
         changeFrequency: "monthly",
         priority: 0.5,
-      }),
-    ),
-    ...allExperiments.map(
-      (experiment): sitemapProperty => ({
-        url: `https://maxwiseman.io${experiment.url}`,
-        lastModified: experiment.date,
-        changeFrequency: "monthly",
-        priority: 0.3,
-      }),
-    ),
-    ...allUIComponents.map(
-      (component): sitemapProperty => ({
-        url: `https://maxwiseman.io/experiments/ui/${component.componentId}`,
-        changeFrequency: "monthly",
-        priority: 0.3,
-      }),
-    ),
+      })),
+    ...allExperiments.map((experiment): sitemapProperty => ({
+      url: `https://maxwiseman.io${experiment.url}`,
+      lastModified: experiment.date,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    })),
+    ...allUIComponents.map((component): sitemapProperty => ({
+      url: `https://maxwiseman.io/experiments/ui/${component.componentId}`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    })),
   ];
 }
 

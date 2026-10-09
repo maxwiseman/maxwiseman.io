@@ -15,7 +15,8 @@ import { Analytics } from "@vercel/analytics/react";
 
 export const metadata = {
   title: "Max Wiseman",
-  description: "Student, Developer, and Designer",
+  description:
+    "Computer Engineering student at UT Knoxville building applications, rocket operations software, and hardware-in-the-loop testing tools. Seeking software engineering internships.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
@@ -50,7 +51,7 @@ export default function RootLayout({
                   <ThemeToggle />
                   <Tooltip>
                     <Link
-                      href={`https://github.com/${process.env.NEXT_PUBLIC_VERCEL_GIT_REPO_OWNER}/${process.env.NEXT_PUBLIC_VERCEL_GIT_REPO_SLUG}`}
+                      href="https://github.com/maxwiseman/maxwiseman.io"
                       target="_blank"
                       aria-label="View the source code on GitHub"
                     >

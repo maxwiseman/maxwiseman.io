@@ -2,12 +2,9 @@
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function PhotoModal({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    setOpen(true);
-  }, []);
   const [open, setOpen] = useState(true);
   const router = useRouter();
 

@@ -1,9 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import {
-  IconAperture,
-  IconBrightnessUp,
-  IconFunction,
-} from "@tabler/icons-react";
+import {} from "@tabler/icons-react";
 import Exif, { type ExifData } from "exif";
 import Link from "next/link";
 import path from "path";

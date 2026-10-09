@@ -112,7 +112,7 @@ function Calendar({
                 React.Children.map(props.children, (child) => (
                   <SelectItem
                     value={
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       (child as React.ReactElement<any>)?.props?.value as string
                     }
                     className="min-w-[var(--radix-popper-anchor-width)] pr-7"
@@ -120,7 +120,6 @@ function Calendar({
                     {
                       // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       (child as React.ReactElement<any>)?.props
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
                         ?.children as React.ReactNode
                     }
                   </SelectItem>

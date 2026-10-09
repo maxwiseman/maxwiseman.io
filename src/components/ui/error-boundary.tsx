@@ -23,7 +23,7 @@ export function ErrorComponent({
   error,
   reset,
 }: {
-  error: Error;
+  error: unknown;
   reset: () => void;
 }) {
   return (
@@ -36,7 +36,9 @@ export function ErrorComponent({
       </CardHeader>
       <CardContent>
         <p className="text-red-400 dark:text-red-600/80">
-          {error.name}: {error.message}
+          {error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : "An unexpected error occurred."}
         </p>
       </CardContent>
       <CardFooter>
