@@ -1,30 +1,41 @@
 ---
 featured: true
 title: "Ascent"
-description: "Rocket operations and telemetry software. I've contributed multiple merged PRs while onboarding to the team."
-status: "Active development · merged contributions"
+description: "A native Electron command-and-control application for rocket operations and telemetry. I've contributed across the operator UI, application architecture, streaming, and DAQ workflows."
+status: "Active development · core UI and architecture contributions"
 order: 2
 tech: []
 ---
 
-Ascent is rocket operations and telemetry software I'm contributing to through UT's Student Space Technology Association.
+Ascent is a native Electron command-and-control application I'm helping build through UT's Student Space Technology Association. It connects to the DAQ to control triggers and autosequences, display live telemetry, manage high-fidelity recording, and support the broader ground-operations workflow.
 
-## Why I'm interested in it
+## My contributions
+
+I've worked across both the renderer and main processes, with a focus on the parts of Ascent operators use directly:
+
+- Rewrote the autosequence interface, including sequence cards, item editing, run controls, progress, timers, and continuity warnings.
+- Redesigned the trigger UI with clearer states, color-coding, and safer confirmation flows around firing hardware.
+- Replaced decorator-based Electron IPC with typed service methods, then migrated the renderer to consume those methods across the application.
+- Reworked the camera and streaming path around go2rtc/WebRTC, including quality selection, low-bandwidth defaults, overlays, and recording previews.
+- Improved telemetry and data workflows, including DAQ key controls, event-log virtualization, chart and feed behavior, recording error handling, and high-fidelity data analysis.
+- Added operator-focused reliability improvements such as sleep prevention, connection and power-state indicators, and stronger handling for errors and multiple windows.
+
+This has meant shaping both the workflows operators see and the architecture that makes those workflows possible.
 
 An operator dashboard has to make a physical system understandable. The interesting part for me is the connection between incoming data, what the interface shows, and the decisions an operator needs to make.
 
-## Current stage
+## My role
 
-A teammate had been developing Ascent for roughly a month before I joined. I'm still onboarding, but I've already contributed multiple merged pull requests. I'm preparing to take on a substantial development role as the project continues.
+I work across the product's UI and application architecture rather than contributing only isolated features. The repository's main process owns the core services and state, while the renderer presents that state to operators; much of my work has been about making that boundary more reliable and easier to work with.
 
-## What I want to explore
+## What I care about in the system
 
 - Presenting changing telemetry in a way that's easy to follow.
-- Making data freshness, connection state, and faults understandable.
-- Giving operators the context they need before interacting with the system.
-
-These are areas I want to work on, rather than a list of features I've completed.
+- Making autosequence and trigger behavior clear before an operator acts.
+- Keeping connection state, faults, and application behavior understandable.
+- Making live telemetry, recordings, and camera feeds useful under real operating constraints.
+- Building a UI that gives operators the context they need without getting in their way.
 
 ## What's next
 
-As I build, I'll add a dashboard walkthrough and explain a concrete engineering decision: the requirement, the constraints, the implementation, and how we checked its behavior.
+I'll add a dashboard walkthrough and explain a concrete engineering decision from the project: the requirement, the constraints, the implementation, and how we checked its behavior.
