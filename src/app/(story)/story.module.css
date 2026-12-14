@@ -1,0 +1,474 @@
+:global(html):has(.paper) {
+  --paper-gray: 255;
+  --ink-gray: 20;
+  --secondary-ink: #454545;
+  --paper: rgb(var(--paper-gray) var(--paper-gray) var(--paper-gray));
+  --ink: rgb(var(--ink-gray) var(--ink-gray) var(--ink-gray));
+  background-color: var(--paper);
+}
+@media screen {
+  :global(html.dark):has(.paper) {
+    --paper-gray: 17;
+    --ink-gray: 240;
+    --secondary-ink: #bdbdbd;
+  }
+}
+:global(body):has(.paper),
+.paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  color-scheme: inherit;
+}
+.paper ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+.paper {
+  min-height: 100svh;
+  --margin: clamp(22px, 6.8vw, 130px);
+  --rail: clamp(66px, 12svh, 156px);
+}
+:global(body):has(.paper) > footer {
+  display: none;
+}
+.paper a {
+  color: inherit;
+}
+.paper :focus-visible {
+  outline: 2px solid;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.paper) {
+    scroll-behavior: auto;
+  }
+}
+:global(html):has(.track[data-hold-momentum]) {
+  overflow-y: hidden;
+}
+.track {
+  position: relative;
+  overflow-anchor: none;
+}
+.page {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  max-width: 1900px;
+  margin: auto;
+  padding: 0 var(--margin);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--rail) minmax(0, 1fr) var(--rail);
+}
+.header,
+.controls,
+.header nav,
+.header a,
+.contact,
+.contact a,
+.controls nav,
+.advance {
+  display: flex;
+  align-items: center;
+}
+.header {
+  justify-content: space-between;
+  font-size: clamp(15px, 1.22vw, 20px);
+  font-weight: 500;
+}
+.header nav {
+  gap: clamp(24px, 3.4vw, 60px);
+}
+.themeSwitch {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-inline: -12px;
+  color: inherit;
+  touch-action: manipulation;
+}
+.themeSwitch svg {
+  width: clamp(18px, 1.24em, 24px);
+  height: auto;
+}
+.sun,
+:global(html.dark) .moon {
+  display: none;
+}
+:global(html.dark) .sun {
+  display: inline;
+}
+@media (hover: hover) {
+  .themeSwitch:hover svg {
+    outline: 1px dashed;
+    outline-offset: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .header nav {
+    gap: clamp(16px, 4.8vw, 20px);
+  }
+}
+.logo svg {
+  width: clamp(46px, 4.6vw, 82px);
+  height: auto;
+}
+.header a,
+.contact a {
+  gap: 0.45em;
+  min-height: 44px;
+}
+.paper a:not(.logo) svg {
+  width: 0.92em;
+  height: 0.92em;
+}
+
+.stage {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  column-gap: clamp(18px, 2vw, 40px);
+  min-height: 0;
+}
+.copy {
+  grid-area: 1/1;
+  font-size: clamp(16px, 1.25vw, 21px);
+  line-height: 1.55;
+  letter-spacing: -0.022em;
+  min-width: 0;
+}
+.copy h1,
+.copy h2 {
+  font-size: min(5.85vw, 109px);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin-left: -0.042em;
+}
+.copy h2 {
+  font-size: min(3.5vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.034em;
+}
+.stageName {
+  font-size: 0.78em;
+  font-weight: 500;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  margin-bottom: 1.15em;
+}
+.copy p {
+  max-width: 46ch;
+  margin-top: 1.05em;
+}
+.copy p a,
+.projects {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.projects {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1em;
+  font-weight: 500;
+}
+.copy .lead {
+  margin-top: 1.25em;
+  font-size: clamp(15px, 1.55vw, 28px);
+  line-height: 1.5;
+  letter-spacing: -0.024em;
+}
+.lead span {
+  color: var(--secondary-ink);
+}
+.contact {
+  margin-top: 1.6em;
+  gap: 2em;
+  font-weight: 600;
+}
+.figure {
+  grid-area: 1/2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.figure canvas {
+  display: block;
+  width: min(100cqw, 100cqh, 920px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.figure:focus-visible {
+  outline: 1px dashed;
+  outline-offset: 0;
+}
+
+.controls {
+  font-size: clamp(14px, 1.12vw, 19px);
+}
+.advance {
+  margin-right: auto;
+  gap: 0.65em;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.advance svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.counter {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.controls nav {
+  margin: 0 clamp(8px, 1.6vw, 34px);
+  min-width: 0;
+}
+.controls nav button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4vw, 76px);
+  height: 44px;
+  min-width: 0;
+}
+.controls nav span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+}
+.controls nav button[aria-current] span {
+  background: currentColor;
+}
+.controls nav button:not(:last-child):after {
+  content: "";
+  position: absolute;
+  height: 1.5px;
+  width: calc(100% - 16px);
+  left: calc(50% + 8px);
+  background: repeating-linear-gradient(
+    to right,
+    var(--ink) 0 5px,
+    transparent 5px 9px
+  );
+}
+.controls nav small {
+  visibility: hidden;
+  position: absolute;
+  bottom: 100%;
+  font: inherit;
+  white-space: nowrap;
+  background: var(--paper);
+  z-index: 1;
+  padding: 3px;
+}
+.controls nav button:focus-visible small {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .paper :where(a:not(.logo)):hover,
+  .advance:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .controls nav button:hover span {
+    outline: 1px solid;
+    outline-offset: 3px;
+  }
+  .controls nav button:hover small {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy > div {
+    animation: appear 210ms ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  .wide {
+    display: none;
+  }
+  .advance {
+    text-transform: capitalize;
+  }
+}
+@media (max-aspect-ratio: 9/10),
+  (max-width: 780px) and (orientation: portrait),
+  (max-width: 550px) {
+  .paper {
+    --margin: 5.4vw;
+    --rail: clamp(48px, 9svh, 104px);
+  }
+  .header,
+  .controls {
+    font-size: clamp(13px, 3.5vw, 17px);
+  }
+  .stage {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(12px, 2.5svh, 30px);
+    padding-bottom: 2svh;
+  }
+  .figure {
+    grid-area: 1/1;
+  }
+  .copy {
+    grid-area: 2/1;
+    font-size: clamp(14px, min(3.9vw, 2.2svh), 18px);
+    line-height: 1.43;
+    padding-bottom: 0.6em;
+  }
+  .copy h1 {
+    font-size: min(12vw, 76px);
+  }
+  .copy h2 {
+    font-size: min(8vw, 5svh, 48px);
+  }
+  .copy .lead {
+    font-size: clamp(13px, 4.2vw, 20px);
+    margin-top: 1em;
+  }
+  .copy p {
+    max-width: 100%;
+    margin-top: 0.85em;
+  }
+  .stageName {
+    margin-bottom: 0.72em;
+  }
+  .contact {
+    margin-top: 1em;
+  }
+  .controls nav button {
+    width: min(9vw, 48px);
+  }
+  .controls nav span {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+  }
+}
+@media (max-width: 550px) and (max-height: 620px) {
+  .copy {
+    font-size: 13px;
+    line-height: 1.36;
+    padding-bottom: 0;
+  }
+  .stage {
+    padding-bottom: 1svh;
+  }
+  .contact {
+    margin-top: 0.6em;
+  }
+  .copy p,
+  .projects {
+    margin-top: 0.65em;
+  }
+}
+@media (min-width: 551px) and (max-height: 570px),
+  (min-width: 551px) and (max-width: 780px) and (orientation: landscape) {
+  .paper {
+    --margin: 4.3vw;
+    --rail: clamp(44px, 12.5svh, 68px);
+  }
+  .stage {
+    grid-template-columns: minmax(0, 51fr) minmax(0, 49fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .header,
+  .controls {
+    font-size: 14px;
+  }
+  .figure {
+    grid-area: 1/2;
+  }
+  .copy {
+    grid-area: 1/1;
+    max-height: 100%;
+    overflow: auto;
+    font-size: clamp(13px, min(2.15vw, 3.6svh), 16px);
+    line-height: 1.36;
+  }
+  .copy h1 {
+    font-size: min(6.35vw, 12svh);
+  }
+  .copy h2 {
+    font-size: min(4vw, 6.5svh);
+  }
+  .copy .lead {
+    font-size: min(2.25vw, 4svh);
+  }
+  .stageName {
+    margin-bottom: 0.52em;
+  }
+  .contact,
+  .copy p,
+  .projects {
+    margin-top: 0.7em;
+  }
+}
+@media (max-height: 470px) and (max-width: 550px) {
+  .stage {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .copy {
+    max-height: 100%;
+    overflow: auto;
+  }
+}
+
+/* All chapters are in the first response. Without a scriptable canvas,
+   the same writing reads as one continuous page. */
+@media (scripting: none), print {
+  .track {
+    height: auto !important;
+  }
+  .page {
+    position: static;
+    height: auto;
+    display: block;
+  }
+  .page .header {
+    min-height: var(--rail);
+  }
+  .page .stage {
+    display: block;
+    margin: 3em auto 0;
+    max-width: 70ch;
+  }
+  .page .copy {
+    max-height: none;
+    overflow: visible;
+  }
+  .page .copy > div[hidden] {
+    display: block !important;
+  }
+  .page .copy > div {
+    padding-bottom: 3rem;
+  }
+  .page .copy h2 {
+    font-size: clamp(24px, 4vw, 42px);
+  }
+  .page .copy p {
+    max-width: 65ch;
+  }
+  .page .figure,
+  .page .controls,
+  .themeSwitch {
+    display: none;
+  }
+}

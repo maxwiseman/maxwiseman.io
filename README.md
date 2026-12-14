@@ -1,37 +1,54 @@
 # maxwiseman.io
 
-Personal portfolio built with Next.js, React, Tailwind CSS, and Contentlayer2.
+A personal portfolio built with Next.js, React, WebGL 2, and Contentlayer2.
 
 ## Local development
 
-Use Node.js 20.9 or newer and Bun. Install the locked dependencies with
-`bun install --frozen-lockfile`, then start the development server with `bun run dev`.
+Use Node.js 20.9 or newer and Bun. Run `bun install --frozen-lockfile`, then
+`bun run dev`. The Next.js scripts use Webpack for Contentlayer2.
 
-The Next.js scripts use Webpack for the Contentlayer2 integration.
+## Editing the site
 
-## Editing the portfolio
+- The home page, projects, and résumé share the layout in `src/app/(story)`.
+- Edit the timeline in `story.tsx`. The six meshes and their camera settings are in
+  `lattice/scenes.ts`. Motion defaults live in `lattice/settings.ts`. The portrait
+  has its own 6° limit.
+- The WWDC percentage is computed on the server and refreshed daily. The optional
+  server-only `STORY_BIRTH_DATE` accepts an ISO date in a local environment file
+  or hosting settings. The fallback uses an age of 8½ at WWDC 2016.
+- In `src/content/projects`, set `published`, `featured`, `order`, and `period` on
+  each MDX file. Use `repo` for public GitHub sources and `link` for working previews
+  that visitors can actually use while signed out. Omit either when unavailable.
+- Register the slug in `projects/models`. Add public-safe captures in
+  `projects/images` and register their light and optional dark sources in
+  `projects/images.ts`. Each `Shot` in the article uses one image ID, caption, and
+  alternative description. A single source keeps its original colors in both modes.
+- Page titles, canonical URLs, and structured data live in `search.tsx`. Set the
+  short caption in `share/render.tsx` alongside each new model. The build renders
+  the square meshes into 1200 × 630 PNGs at `/share/<slug>.png`. The main cards
+  use `home`, `projects`, and `resume`. Review line breaks at thumbnail size.
+- The résumé uses `resume/content.json`. Update `public/max-wiseman-resume.pdf`
+  alongside it. Keep private contact details out of both files. The web page has
+  a one-page print layout for US Letter.
 
-- `src/content/misc/home.mdx`: introduction, experience, open source, and contact copy.
-- `src/content/projects/canvas-v5.mdx`: Canvas V5 project page.
-- `src/content/projects/ascent.mdx`: Ascent project page.
-- `src/content/projects/glass-operator.mdx`: GLASS Operator project page.
+## Appearance and development tools
 
-Project frontmatter controls the card title, description, status, and display order.
-Ascent and GLASS Operator currently describe early-stage work; update their status
-and personal contributions as implementation progresses. Add real screenshots and
-a reviewed resume PDF when available.
+The theme button after Résumé chooses the opposite appearance. Selecting the
+current system appearance restores automatic switching. The preference applies to
+the models, screenshots, paper colors, and page wipe.
 
-Older project drafts and the sample post are retained with `published: false`.
-Unpublished entries are omitted from listings and the sitemap, and their detail
-routes return 404.
+Local development and Vercel previews show the controls. A production build hides
+them until the visitor runs `mw.debug()` in the console. Drag or resize the panel,
+use Controls to preview the wipe, and use Checklist to review the current features.
+Reduced motion skips the wipe and the model animations.
 
 ## Validation
 
-- `bun run build`: generate content, type-check, and build production pages.
-- `bun run lint`: run ESLint.
-- `bun run typecheck`: check TypeScript after content has been generated.
-- `bun run start`: preview the production build.
+- `bun run build` generates content, type-checks, and builds the production site.
+- `bun run lint` runs ESLint.
+- `bun run typecheck` checks TypeScript after content has been generated.
+- `bun run start` serves the production build.
 
-The dependency refresh moves Next.js to 16, React to 19, and ESLint to 9, replaces
-Contentlayer with Contentlayer2, and updates other dependencies within compatible
-major versions. Tailwind remains on 3.4; a Tailwind 4 styling migration is separate.
+Check the homepage with a continuous scroll through a morph, navigate into an
+archive article and back, and open and close a screenshot. Switch appearances in
+both directions and check the résumé print preview from dark mode.

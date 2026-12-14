@@ -1,0 +1,100 @@
+{
+  "name": "Max Wiseman",
+  "contact": [
+    {
+      "text": "max@maxwiseman.io",
+      "href": "mailto:max@maxwiseman.io"
+    },
+    {
+      "text": "maxwiseman.io",
+      "href": "https://maxwiseman.io"
+    },
+    {
+      "text": "linkedin.com/in/max-wiseman0",
+      "href": "https://linkedin.com/in/max-wiseman0"
+    },
+    {
+      "text": "github.com/maxwiseman",
+      "href": "https://github.com/maxwiseman"
+    }
+  ],
+  "education": {
+    "title": "The University of Tennessee, Knoxville",
+    "description": "Bachelor of Science in Computer Engineering",
+    "date": "Graduation: May 2030"
+  },
+  "involvement": {
+    "title": "Student Space Technology Association",
+    "role": "Software Engineer",
+    "date": "Present",
+    "description": "Big Liquid command-and-control software",
+    "bullets": [
+      {
+        "text": "Develop and maintain Ascent using TypeScript, Electron, and React to support Data Acquisition System (DAQ) telemetry, trigger control, auto-sequencing, high-fidelity recording/export, and camera monitoring.",
+        "label": "Ascent",
+        "href": "/projects/ascent"
+      },
+      "Refactored Electron main/renderer IPC into type-safe service APIs, enforcing mode-specific commands and stream overlay permissions while checking request payloads at compile time.",
+      "Reworked trigger and auto-sequence interfaces with editable sequence cards, hold-to-toggle controls, continuity indicators, mission-specific colors, and synchronized state to expose control status to operators.",
+      "Supported Big Liquid rocket test campaigns by operating Ascent, training operators, and troubleshooting software during dry runs and static engine test-fires.",
+      {
+        "text": "Contributed requirements and system architecture for GLASS Operator, a hardware-in-the-loop testing application built with Rust and Rune for Big Liquid’s DAQ.",
+        "label": "GLASS Operator",
+        "href": "/projects/glass-operator"
+      },
+      "Developing GLASS Operator workflows for simulated sensor inputs, automated test sequences, telemetry inspection, and high-fidelity DAQ sensor data comparison."
+    ]
+  },
+  "experience": {
+    "title": "Aminara Technologies",
+    "role": "Full-stack Engineer",
+    "date": "Summer 2026",
+    "bullets": [
+      "Implemented authenticated conversation sync using local-first storage, allowing users to access chats across devices while retaining local-first architecture and data-privacy.",
+      "Ensured sync consistency and prevented stale updates using timestamp checks, chunked data transfer, and sync-readiness checks.",
+      "Built CI/CD evaluations to identify LLM behavioral regressions and distinguish from provider and test-harness failures, using retry and backoff to handle infrastructure errors."
+    ]
+  },
+  "projects": [
+    {
+      "title": "Canvas V5 - Browser Extension Dashboard",
+      "description": "TypeScript, React, Next.js, IndexedDB, PostgreSQL, Drizzle ORM",
+      "href": "/projects/canvas-v5",
+      "bullets": [
+        "Developed a shared React application and browser extension that replaces Canvas’s default dashboard with course, assignment, page, and global-search workflows.",
+        "Built a TypeScript Canvas SDK using normalized API resources and IndexedDB caching to support local drafts, optimistic interface updates, and remote sync targets."
+      ]
+    },
+    {
+      "title": "Quotes - Searchable Television Clips",
+      "description": "Go, TypeScript, React, Next.js, FFmpeg, SQLite, Drizzle ORM",
+      "href": "/projects/quotes-v2",
+      "bullets": [
+        "Built a searchable React frontend for 187,000+ television quotes, enabling low-latency queries across a large dataset.",
+        "Implemented on-demand clip generation using a Go backend, subtitle timestamps, and FFmpeg, caching generated video assets for reuse."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "label": "Languages",
+      "description": "TypeScript, JavaScript, Python fundamentals, Go (project experience)"
+    },
+    {
+      "label": "Application Development",
+      "description": "React, Electron, Next.js, IndexedDB, WebSockets, browser extensions"
+    },
+    {
+      "label": "Data & Backend",
+      "description": "PostgreSQL, Redis, serverless APIs, CSV pipelines, local-first storage"
+    },
+    {
+      "label": "Infrastructure",
+      "description": "Git, Docker, Kubernetes, Vercel, CI/CD, Linux, networking, binary analysis"
+    },
+    {
+      "label": "Honors",
+      "description": "AP Scholar with Distinction, CompTIA ITF+"
+    }
+  ]
+}

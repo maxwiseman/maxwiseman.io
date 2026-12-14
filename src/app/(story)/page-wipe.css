@@ -1,0 +1,34 @@
+.page-wave:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483646;
+  pointer-events: none;
+  view-transition-name: page-wave;
+}
+html[data-wiping]::view-transition-group(*),
+html[data-wiping]::view-transition-old(*),
+html[data-wiping]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-wiping]::view-transition-old(root) {
+  z-index: 1;
+  clip-path: var(--page-edge, inset(0));
+  background: var(--paper);
+}
+html[data-wiping]::view-transition-group(page-wave) {
+  z-index: 2;
+}
+html[data-wiping]::view-transition-old(page-wave) {
+  display: none;
+}
+html[data-wiping]::view-transition-group(debug-trigger),
+html[data-wiping]::view-transition-group(debug-panel) {
+  z-index: 3;
+}
+html[data-wiping]::view-transition-old(debug-trigger),
+html[data-wiping]::view-transition-old(debug-panel) {
+  display: none;
+}

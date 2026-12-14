@@ -1,0 +1,90 @@
+import canvasHome from "./images/canvasHome.webp";
+import canvasHomeDark from "./images/canvasHome-dark.webp";
+import canvasModules from "./images/canvasModules.webp";
+import canvasModulesDark from "./images/canvasModules-dark.webp";
+import canvasPlanner from "./images/canvasPlanner.webp";
+import canvasPlannerDark from "./images/canvasPlanner-dark.webp";
+import glass from "./images/glass.webp";
+import glassDark from "./images/glass-dark.webp";
+import ascent from "./images/ascent.webp";
+import ascentDark from "./images/ascent-dark.webp";
+import ascentCharts from "./images/ascentCharts.webp";
+import ascentChartsDark from "./images/ascentCharts-dark.webp";
+import quotes from "./images/quotes.webp";
+import quotesDark from "./images/quotes-dark.webp";
+import science from "./images/science.webp";
+import scienceDark from "./images/science-dark.webp";
+import launches from "./images/launches.webp";
+import launchesDark from "./images/launches-dark.webp";
+import roman from "./images/roman.webp";
+import romanDark from "./images/roman-dark.webp";
+import starship from "./images/starship.webp";
+import starshipDark from "./images/starship-dark.webp";
+import bigLiquid from "./images/bigLiquid.webp";
+import possible from "./images/possible.webp";
+import shortlist from "./images/shortlist.webp";
+import shortlistDark from "./images/shortlist-dark.webp";
+import personhood from "./images/personhood.webp";
+import zoo from "./images/zoo.webp";
+import zooDark from "./images/zoo-dark.webp";
+import repository from "./images/repository.webp";
+import repositoryDark from "./images/repository-dark.webp";
+import rooms from "./images/rooms.webp";
+import roomsDark from "./images/rooms-dark.webp";
+import cases from "./images/cases.webp";
+import casesDark from "./images/cases-dark.webp";
+import discussion from "./images/discussion.webp";
+import discussionDark from "./images/discussion-dark.webp";
+import schedule from "./images/schedule.webp";
+import scheduleDark from "./images/schedule-dark.webp";
+import cnc from "./images/cnc.webp";
+import cncDark from "./images/cnc-dark.webp";
+import advent from "./images/advent.webp";
+import adventDark from "./images/advent-dark.webp";
+import inbox from "./images/inbox.webp";
+import inboxDark from "./images/inbox-dark.webp";
+import scholarly from "./images/scholarly.webp";
+import scholarlyDark from "./images/scholarly-dark.webp";
+import outfitter from "./images/outfitter.webp";
+import outfitterDark from "./images/outfitter-dark.webp";
+import flashcards from "./images/flashcards.webp";
+import flashcardsDark from "./images/flashcards-dark.webp";
+import draft from "./images/draft.webp";
+import draftDark from "./images/draft-dark.webp";
+import serge from "./images/serge.webp";
+import library from "./images/library.webp";
+import games from "./images/games.webp";
+
+export const images = {
+  canvasHome: { light: canvasHome, dark: canvasHomeDark.src },
+  canvasModules: { light: canvasModules, dark: canvasModulesDark.src },
+  canvasPlanner: { light: canvasPlanner, dark: canvasPlannerDark.src },
+  glass: { light: glass, dark: glassDark.src },
+  ascent: { light: ascent, dark: ascentDark.src },
+  ascentCharts: { light: ascentCharts, dark: ascentChartsDark.src },
+  quotes: { light: quotes, dark: quotesDark.src },
+  science: { light: science, dark: scienceDark.src },
+  launches: { light: launches, dark: launchesDark.src },
+  roman: { light: roman, dark: romanDark.src },
+  starship: { light: starship, dark: starshipDark.src },
+  bigLiquid: { light: bigLiquid, dark: undefined },
+  possible: { light: possible, dark: undefined },
+  shortlist: { light: shortlist, dark: shortlistDark.src },
+  personhood: { light: personhood, dark: undefined },
+  zoo: { light: zoo, dark: zooDark.src },
+  repository: { light: repository, dark: repositoryDark.src },
+  rooms: { light: rooms, dark: roomsDark.src },
+  cases: { light: cases, dark: casesDark.src },
+  discussion: { light: discussion, dark: discussionDark.src },
+  schedule: { light: schedule, dark: scheduleDark.src },
+  cnc: { light: cnc, dark: cncDark.src },
+  advent: { light: advent, dark: adventDark.src },
+  inbox: { light: inbox, dark: inboxDark.src },
+  scholarly: { light: scholarly, dark: scholarlyDark.src },
+  outfitter: { light: outfitter, dark: outfitterDark.src },
+  flashcards: { light: flashcards, dark: flashcardsDark.src },
+  draft: { light: draft, dark: draftDark.src },
+  serge: { light: serge, dark: undefined },
+  library: { light: library, dark: undefined },
+  games: { light: games, dark: undefined },
+};

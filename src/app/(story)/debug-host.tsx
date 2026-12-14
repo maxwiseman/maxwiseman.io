@@ -1,0 +1,90 @@
+"use client";
+import dynamic from "next/dynamic";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import type { mount } from "./lattice/playback";
+
+export type StorySession = {
+  controller: ReturnType<typeof mount>;
+  stage: string;
+  interactive: boolean;
+};
+const Session = createContext<
+  ((value: StorySession | undefined) => void) | null
+>(null);
+const Panel = dynamic(() => import("./tuning"), { ssr: false });
+
+declare global {
+  interface Window {
+    mw?: { debug: () => void };
+  }
+}
+
+const signature = [
+  "####      ####  ####      ####",
+  "######  ######  ####      ####",
+  "##############  ####  ##  ####",
+  "####  ##  ####  ##############",
+  "####      ####  ######  ######",
+  "####      ####  ####      ####",
+].join("\n");
+let greeted = false;
+
+export function useStoryDebug(
+  controller: StorySession["controller"] | undefined,
+  stage: string,
+  interactive: boolean,
+) {
+  const register = useContext(Session);
+  useEffect(() => {
+    if (!register || !controller) return;
+    register({ controller, stage, interactive });
+    return () => register(undefined);
+  }, [register, controller, stage, interactive]);
+}
+
+export function DebugHost({
+  children,
+  debugByDefault,
+}: {
+  children: ReactNode;
+  debugByDefault: boolean;
+}) {
+  const [story, setStory] = useState<StorySession>();
+  // A production visit always starts locked, even if another visit saved
+  // the panel position or tuning values. Closing it keeps the toggle handy.
+  const [open, setOpen] = useState<boolean>();
+  const enabled = debugByDefault || open !== undefined;
+
+  useEffect(() => {
+    const tools = { debug: () => setOpen(true) };
+    window.mw = tools;
+    if (!greeted) {
+      console.info(
+        "%c" +
+          signature +
+          "%c\n\nHey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations.",
+        "font: bold 11px/1 monospace",
+        "",
+        "font-weight: bold",
+        "",
+      );
+      greeted = true;
+    }
+    return () => {
+      if (window.mw === tools) delete window.mw;
+    };
+  }, []);
+
+  return (
+    <Session.Provider value={enabled ? setStory : null}>
+      {children}
+      {enabled && <Panel story={story} open={open} setOpen={setOpen} />}
+    </Session.Provider>
+  );
+}

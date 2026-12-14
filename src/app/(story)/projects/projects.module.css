@@ -1,0 +1,440 @@
+.sheet {
+  max-width: 1900px;
+  margin: auto;
+  padding: 0 var(--margin);
+  --gutter: clamp(28px, 6vw, 120px);
+  --line: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 6px,
+    transparent 6px 11px
+  );
+}
+.sheet > header {
+  height: var(--rail);
+}
+.index {
+  max-width: 1330px;
+  margin: clamp(40px, 7.6svh, 118px) auto 0;
+  padding-bottom: 9svh;
+}
+.index h1,
+.story h1 {
+  font-size: clamp(54px, 5.8vw, 94px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+}
+.heading {
+  margin-bottom: clamp(22px, 3vw, 56px);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: var(--gutter);
+  padding: clamp(36px, 4.1vw, 70px) 0;
+  min-width: 0;
+}
+.row:before,
+.more:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1.5px;
+  width: 100%;
+  background: var(--line);
+}
+.row:first-of-type::before {
+  background: var(--ink);
+  height: 2px;
+}
+.object {
+  display: block;
+  width: min(100%, 31vw, 470px);
+  aspect-ratio: 1;
+  justify-self: center;
+  position: relative;
+}
+.object canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.row:nth-of-type(odd) .object {
+  grid-column: 2;
+  grid-row: 1;
+}
+.row:nth-of-type(even) .object {
+  grid-column: 1;
+  grid-row: 1;
+}
+.summary {
+  max-width: 52ch;
+}
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-bottom: 1.1em;
+  font-size: clamp(13px, 1.02vw, 17px);
+  font-weight: 500;
+}
+.number:before {
+  content: "";
+  width: 0.64em;
+  aspect-ratio: 1;
+  background: var(--ink);
+}
+.summary :is(h2, h3) {
+  font-size: clamp(27px, 3.2vw, 52px);
+  line-height: 1.14;
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+.row .summary :is(h2, h3) svg {
+  display: inline-block;
+  width: 0.59em;
+  height: 0.59em;
+  margin-left: 0.43em;
+  vertical-align: 0.12em;
+}
+.summary p {
+  margin-top: 1.12em;
+  font-size: clamp(15px, 1.3vw, 20px);
+  letter-spacing: -0.02em;
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .sheet .row:hover {
+    text-decoration: none;
+  }
+  .row:hover :is(h2, h3) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.055em;
+    text-underline-offset: 0.14em;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .row:hover :is(h2, h3) svg {
+    transform: translate(12%, -12%);
+  }
+  .row :is(h2, h3) svg {
+    transition: transform 0.2s ease-out;
+  }
+}
+.detail {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding-bottom: 7svh;
+}
+.hero {
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  margin: clamp(24px, 4vh, 64px) 0 clamp(40px, 6svh, 90px);
+}
+.hero .object {
+  width: min(72vw, 45svh, 520px);
+}
+.story {
+  font-size: clamp(16px, 1.3vw, 20px);
+  letter-spacing: -0.016em;
+  line-height: 1.68;
+}
+.story > :not(figure, div, dialog) {
+  max-width: 66ch;
+  margin-inline: auto;
+}
+.story h1 {
+  font-size: clamp(40px, 5vw, 76px);
+  margin-bottom: 0.24em;
+  max-width: none;
+  text-align: center;
+  text-wrap: balance;
+}
+.byline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 44px;
+  gap: 0 1em;
+  margin-bottom: clamp(28px, 3.4vw, 52px);
+  font-size: clamp(12.5px, 1.1vw, 17px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.resources {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.35em;
+  white-space: nowrap;
+}
+.resources::before {
+  content: "/";
+}
+@media (max-width: 500px) {
+  .byline {
+    flex-direction: column;
+  }
+  .resources::before {
+    display: none;
+  }
+}
+.byline a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+}
+.byline a svg {
+  width: 1em;
+  height: 1em;
+}
+.story h2 {
+  font-size: 1.58em;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.038em;
+  margin-top: 2.1em;
+  width: min(100%, 41.78ch);
+  text-wrap: balance;
+}
+.story p,
+.story li {
+  margin-top: 1.15em;
+  text-wrap: pretty;
+}
+.story ul {
+  padding-left: 1.5em;
+  list-style: square;
+}
+.story a,
+.more a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.more,
+.more a {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.more {
+  position: relative;
+  justify-content: space-between;
+  margin-top: 8svh;
+  padding-top: 2em;
+  font-size: clamp(14px, 1.2vw, 19px);
+  font-weight: 500;
+}
+.more a {
+  min-height: 44px;
+}
+.more a:last-child {
+  text-align: right;
+}
+.more a:first-child svg {
+  transform: rotate(-135deg);
+}
+.more a:last-child svg {
+  transform: rotate(45deg);
+}
+.more svg {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .index {
+    margin-top: 36px;
+  }
+  .index h1 {
+    font-size: clamp(40px, 11vw, 68px);
+    margin-bottom: 22px;
+  }
+  .sheet .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 26px;
+    padding: 32px 0 40px;
+  }
+  .index .row .object {
+    grid-area: 1/1;
+    width: min(72vw, 330px);
+  }
+  .number {
+    margin-bottom: 0.64em;
+  }
+  .summary {
+    max-width: none;
+  }
+  .summary :is(h2, h3) {
+    font-size: clamp(27px, 7vw, 40px);
+  }
+  .summary p {
+    margin-top: 0.8em;
+    font-size: clamp(15px, 3.85vw, 18px);
+  }
+  .hero {
+    margin: 30px 0 36px;
+  }
+  .hero .object {
+    width: min(80vw, 370px);
+  }
+  .story {
+    font-size: clamp(15px, 3.8vw, 18px);
+    line-height: 1.6;
+  }
+  .story h1 {
+    font-size: clamp(32px, 8.4vw, 58px);
+  }
+  .more {
+    gap: 1rem;
+  }
+  .more a:first-child {
+    white-space: nowrap;
+  }
+  .more a {
+    gap: 6px;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+}
+.heading a {
+  font-size: clamp(13px, 1.06vw, 16px);
+  text-transform: uppercase;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 44px;
+}
+.heading a svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.archive {
+  padding-top: clamp(60px, 9vw, 144px);
+  scroll-margin-top: -24px;
+}
+.archive > h2 {
+  margin-bottom: 0.72em;
+  font-size: clamp(32px, 4.2vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.054em;
+}
+.compact {
+  border-top: 2px solid currentColor;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 86px);
+}
+.compact .row {
+  grid-template-columns: clamp(124px, 12.4vw, 194px) minmax(0, 1fr);
+  padding: clamp(25px, 2.45vw, 42px) 0;
+  gap: clamp(18px, 2.1vw, 36px);
+}
+.index .compact .row .object {
+  grid-area: 1/1;
+  width: 100%;
+}
+.compact .row:nth-child(-n + 2):before {
+  display: none;
+}
+.compact .summary {
+  max-width: none;
+}
+.compact .number {
+  font-size: clamp(12px, 0.93vw, 14px);
+  margin-bottom: 0.7em;
+}
+.compact .summary h3 {
+  font-size: clamp(22px, 1.85vw, 31px);
+  letter-spacing: -0.04em;
+}
+.compact .summary p {
+  font-size: clamp(14px, 1.035vw, 16px);
+  line-height: 1.5;
+  margin-top: 0.65em;
+}
+@media (max-width: 1080px) {
+  .compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compact .row:nth-child(2):before {
+    display: block;
+  }
+  .index .compact .row {
+    grid-template-columns: clamp(102px, 19vw, 172px) minmax(0, 1fr);
+    gap: clamp(20px, 5vw, 52px);
+  }
+  .compact .summary {
+    max-width: 52ch;
+  }
+  .compact .summary h3 {
+    font-size: clamp(22px, 3.2vw, 30px);
+  }
+  .compact .summary p {
+    font-size: clamp(14px, 1.85vw, 17px);
+  }
+}
+@media (max-width: 760px) {
+  .heading {
+    gap: 4px 20px;
+    margin-bottom: 18px;
+  }
+  .heading h1 {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 530px) {
+  .index .compact .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 23px 0 30px;
+  }
+  .index .compact .row .object {
+    width: min(39vw, 158px);
+  }
+  .compact .number {
+    margin-bottom: 0.5em;
+  }
+  .compact .summary p {
+    font-size: 15px;
+    margin-top: 0.5em;
+  }
+  .heading a {
+    font-size: 12px;
+  }
+}
+
+/* An empty canvas shouldn't reserve half a row without the renderer. */
+@media (scripting: none) {
+  .index .row {
+    display: block;
+  }
+  .index .object,
+  .hero {
+    display: none;
+  }
+  .detail {
+    padding-top: 3em;
+  }
+  .row .summary {
+    max-width: 64ch;
+  }
+}

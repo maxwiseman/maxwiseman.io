@@ -1,26 +1,23 @@
 ---
-title: "Quotes"
-description: "A searchable television quote library built from subtitles, with timestamped dialogue and on-demand video clipping."
-status: "Earlier project"
-order: 7
+featured: true
+period: "Jun – Aug 2024"
 repo: "maxwiseman/quotes"
-tech: ["react", "next", "turso"]
+title: "Quotes"
+description: "A search engine for TV dialogue. Type the part of a line you remember and jump straight to the clip where someone said it."
+order: 7
+tech: ["react", "next", "turso", "sqlite", "drizzle"]
 ---
 
-I wanted a way to find a line from a television episode and jump to the matching clip. Quotes grew out of that idea, using subtitle data to connect searchable dialogue to timestamps in the original video.
+I can remember a line from a TV show a lot more often than I can remember which episode it came from. I wanted to type a few words and watch the scene.
+
+My first version, Office Quotes, let me browse transcripts. For Quotes, I wanted the search result itself to be playable.
+
+<Shot id="quotes" caption="Searching two sample episodes for “window.”" alt="Quotes groups three matching lines by episode, with a timestamp and play button beside each result." />
 
 ## Building the quote library
 
-I used FFmpeg to extract subtitles from episode files, parsed the subtitle data, and stored dialogue alongside episode information and start and end timestamps. That turned the captions into a searchable database.
+Subtitles already have the two things I needed. They tell me what somebody said and exactly when they said it. I used FFmpeg to extract the captions and stored each line with its episode and start and end times. The Next.js app uses Drizzle ORM to query the SQLite database on Turso.
 
 ## From a quote to a clip
 
-The clip-delivery implementation used a Go backend and FFmpeg to trim the matching segment on demand and convert it into a format the browser could play. A temporary cache avoided repeating the same processing when a browser made multiple requests for a clip.
-
-The web application connected a selected quote to the episode and timestamps needed by the video backend. Keeping the text and timing information together made that link possible.
-
-## Project history
-
-This was a later iteration of my television-quotes projects, following an earlier Office Quotes site. The focus shifted from browsing transcripts to connecting a search result directly to a playable moment.
-
-[View the source on GitHub](https://github.com/maxwiseman/quotes)
+When you hit play, a Go service uses those timestamps to cut the clip with FFmpeg and convert it into something the browser can play. I added a temporary cache because a browser can ask for the same clip more than once, and I only wanted to do that work once.

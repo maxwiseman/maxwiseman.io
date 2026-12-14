@@ -1,0 +1,227 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useStoryDebug } from "./debug-host";
+import { PageLink as Link } from "./page-wipe";
+import { Header, Arrow } from "./header";
+import { defaults, trackHeight } from "./lattice/settings";
+import { mount } from "./lattice/playback";
+import s from "./story.module.css";
+
+const chapters = [
+  ["Introduction", "Max Wiseman in an aviation headset"],
+  ["Second grade", "A laptop displaying a pixel mountain landscape"],
+  ["Sixth grade", "A PC tower with its side panel removed"],
+  ["Eighth grade", "An HTML tag and cursor in a browser window"],
+  ["High school", "Flashcards and study apps in a stack of windows"],
+  ["College", "A rocket on its stand and a telemetry monitor"],
+] as const;
+const actions = [
+  "Start the story",
+  "Close and reopen the laptop",
+  "Take the PC apart and rebuild it",
+  "Run the web game",
+  "Flip the flashcard",
+  "Launch the rocket",
+] as const;
+const last = chapters.length - 1;
+const twoDigits = (n: number) => String(n).padStart(2, "0");
+
+function Writing({ index, percent }: { index: number; percent: number }) {
+  switch (index) {
+    case 0:
+      return (
+        <>
+          <h1>Max Wiseman</h1>
+          <p className={s.lead}>
+            Computer Engineering Student
+            <br />
+            <span>University of Tennessee, Knoxville</span>
+          </p>
+          <div className={s.contact}>
+            <a href="https://github.com/maxwiseman">
+              GitHub <Arrow />
+            </a>
+            <a href="mailto:max@maxwiseman.io">
+              Email <Arrow />
+            </a>
+          </div>
+        </>
+      );
+    case 1:
+      return (
+        <>
+          <h2>My first laptop</h2>
+          <p>
+            I got a hand-me-down laptop in second grade and started tinkering
+            with mods for the games I played.
+          </p>
+          <p>
+            That year, I watched Apple introduce iOS&nbsp;10. I’ve watched every
+            WWDC since. That’s {percent}% of my life.
+          </p>
+        </>
+      );
+    case 2:
+      return (
+        <>
+          <h2>$200 in parts</h2>
+          <p>
+            I ordered the cheapest parts I could find on Amazon and built my
+            first PC for $200.
+          </p>
+          <p>
+            I installed Linux and turned it into a NAS. It went on to host
+            Minecraft servers, websites, and open-source apps for my homelab.
+          </p>
+        </>
+      );
+    case 3:
+      return (
+        <>
+          <h2>Bored in class</h2>
+          <p>
+            I’d always figured making a website was hard. One day in class, I
+            got bored enough to give HTML a shot. It was easier than I thought.
+          </p>
+          <p>
+            I spent the rest of eighth grade building{" "}
+            <a href="https://github.com/maxwiseman/games">little web games</a>{" "}
+            and tools. Then I started learning React.
+          </p>
+        </>
+      );
+    case 4:
+      return (
+        <>
+          <h2>My first users</h2>
+          <p>
+            I started building React apps for myself, then for my friends and
+            even my teachers. I made a schedule finder and a{" "}
+            <a href="https://github.com/maxwiseman/scibo-practice">
+              Science Bowl game
+            </a>{" "}
+            for practice.
+          </p>
+          <p>
+            I created 70 GitHub repos in high school. At least three were for
+            flashcards.
+          </p>
+        </>
+      );
+    case 5:
+      return (
+        <>
+          <h2>Rocket software</h2>
+          <p>
+            At UT Knoxville, I write software for the Student Space Technology
+            Association. I work on the live telemetry and camera feeds in
+            Ascent, our rocket test console.
+          </p>
+          <p>
+            With GLASS Operator, we can replay data from past tests so operators
+            can practice.
+          </p>
+          <Link href="/projects" className={s.projects}>
+            See projects <Arrow />
+          </Link>
+        </>
+      );
+  }
+}
+
+export function Story({ percent }: { percent: number }) {
+  const [index, setIndex] = useState(0);
+  const [interactive, setInteractive] = useState(false);
+  const track = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [controller, setController] = useState<ReturnType<typeof mount>>();
+  useEffect(() => {
+    const settings = { ...defaults };
+    const current = mount(
+      track.current!,
+      canvas.current!,
+      setIndex,
+      setInteractive,
+      settings,
+    );
+    setController(current);
+    return current.destroy;
+  }, []);
+  function jump(target: number) {
+    controller?.jump(target);
+  }
+  const [stage, subject] = chapters[index]!;
+  useStoryDebug(controller, stage, interactive);
+  return (
+    <div
+      ref={track}
+      className={s.track}
+      style={{ height: trackHeight(last, defaults.distance) }}
+    >
+      <div className={s.page}>
+        <Header home={() => jump(0)} />
+        <main className={s.stage}>
+          <section className={s.copy} aria-live="polite" aria-atomic="true">
+            {chapters.map(([name], i) => (
+              <div key={name} hidden={i !== index}>
+                {i > 0 && <div className={s.stageName}>{name}</div>}
+                <Writing index={i} percent={percent} />
+              </div>
+            ))}
+          </section>
+          <button
+            className={s.figure}
+            aria-label={interactive ? actions[index] : "Next chapter"}
+            aria-describedby="model-subject"
+            onClick={
+              !interactive || index === 0
+                ? () => jump((index + 1) % chapters.length)
+                : undefined
+            }
+          >
+            <canvas ref={canvas} aria-hidden />
+            <span id="model-subject" hidden>
+              {subject}
+            </span>
+          </button>
+        </main>
+        <div className={s.controls}>
+          <button
+            className={s.advance}
+            onClick={() => jump(index === last ? 0 : index + 1)}
+          >
+            <Arrow direction={index === last ? "up" : "down"} />
+            {index === 0 ? (
+              <span>
+                Scroll<span className={s.wide}> for my story</span>
+              </span>
+            ) : index === last ? (
+              <span>
+                <span className={s.wide}>Back to </span>top
+              </span>
+            ) : (
+              "Next"
+            )}
+          </button>
+          <nav aria-label="Chapters">
+            {chapters.map(([name], i) => (
+              <button
+                key={name}
+                aria-label={name}
+                aria-current={i === index ? "step" : undefined}
+                onClick={() => jump(i)}
+              >
+                <span />
+                <small>{name}</small>
+              </button>
+            ))}
+          </nav>
+          <span className={s.counter}>
+            {twoDigits(index + 1)} / {twoDigits(last + 1)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

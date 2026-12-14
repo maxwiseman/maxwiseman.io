@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/tooltip";
 import "@/styles/globals.css";
 import { IconBrandGithub } from "@tabler/icons-react";
-import { GeistSans } from "geist/font/sans";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -26,8 +25,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html className="h-full" lang="en">
-      <body className={`h-full font-sans ${GeistSans.variable}`}>
+    <html
+      className="h-full"
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="h-full font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -36,7 +40,7 @@ export default function RootLayout({
         >
           <TooltipProvider>
             {children}
-            <Analytics />
+            {process.env.VERCEL === "1" && <Analytics />}
             <footer className="flex items-center justify-center p-8 text-muted-foreground">
               <div className="flex w-full max-w-prose items-center justify-between">
                 <div>

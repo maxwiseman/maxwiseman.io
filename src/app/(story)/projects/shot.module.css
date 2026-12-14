@@ -1,0 +1,226 @@
+.figure,
+.group {
+  margin: clamp(30px, 3.55vw, 58px) auto;
+  width: 100%;
+  max-width: 66ch;
+}
+.figure {
+  position: relative;
+  min-width: 0;
+}
+.screen,
+.photo {
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+  margin: auto;
+}
+.screen {
+  width: 100%;
+}
+.screen picture,
+.photo picture,
+.screen img,
+.photo img,
+.screen canvas,
+.photo canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.screen canvas,
+.photo canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.screen canvas:not([data-columns]),
+.photo canvas:not([data-columns]) {
+  background: var(--paper);
+}
+.screen canvas[hidden],
+.photo canvas[hidden] {
+  display: none;
+}
+.figure figcaption {
+  margin-top: 0.95em;
+  font-size: clamp(13px, 1.03vw, 16px);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(14px, 1.6vw, 32px);
+}
+.group .figure {
+  margin: 0 auto;
+}
+.viewer {
+  --pad: clamp(14px, 3vw, 66px);
+  --bar: clamp(54px, 8dvh, 88px);
+  --bottom: clamp(70px, 10dvh, 106px);
+  --room: calc(100dvh - var(--bar) - var(--bottom));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0 var(--pad);
+  margin: 0;
+  background: #101010;
+  color: #f4f4f4;
+  color-scheme: dark;
+  border: 0;
+  overflow: hidden;
+  font-family: inherit;
+}
+.viewer[open] {
+  display: grid;
+  grid-template-rows: var(--bar) minmax(0, 1fr) var(--bottom);
+  grid-template-columns: minmax(0, 1fr);
+}
+.viewer::backdrop {
+  background: transparent;
+}
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+.bar,
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(13px, 1.12vw, 17px);
+  line-height: 1.42;
+  font-weight: 500;
+}
+.bar {
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.bar button,
+.bottom button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+}
+.viewer svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: square;
+}
+.viewport {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewport[data-zoom="false"] {
+  overflow: visible;
+}
+.photo {
+  flex: none;
+  max-width: none;
+  line-height: 0;
+  outline-offset: 1px;
+  user-select: none;
+}
+.photo img {
+  max-width: none;
+}
+.viewport[data-zoom="true"] .photo {
+  cursor: zoom-out;
+  min-width: 160%;
+}
+.viewport[data-zoom="true"] .photo:active {
+  cursor: grabbing;
+}
+.bottom span {
+  flex: 1;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 680px) {
+  .group {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .group .figure {
+    width: min(82%, 295px);
+  }
+  .viewer {
+    --bottom: 96px;
+  }
+  .bottom {
+    gap: 4px;
+  }
+}
+:global(html):has(.viewer[open]:not([data-settled])) .screen[data-viewing] {
+  opacity: 0;
+}
+.screen:disabled {
+  cursor: progress;
+}
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  justify-content: center;
+  align-items: center;
+  background: var(--paper);
+  font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.placeholder svg {
+  width: min(28%, 132px);
+  max-height: 48%;
+}
+.viewer[data-closing] {
+  pointer-events: none;
+  background: transparent;
+}
+.viewer[data-closing] .bar,
+.viewer[data-closing] .bottom {
+  opacity: 0;
+}
+.viewer[data-closing] .viewport {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer {
+    transition: background-color 280ms ease;
+  }
+  .viewer[open]:not([data-closing]) {
+    animation: darken 240ms ease-out;
+  }
+  .viewer .bar,
+  .viewer .bottom {
+    transition: opacity 125ms ease;
+  }
+  @keyframes darken {
+    from {
+      background-color: transparent;
+    }
+  }
+}
+@media (scripting: none), print {
+  .screen canvas,
+  .screen .placeholder {
+    display: none;
+  }
+  .screen:disabled {
+    cursor: default;
+  }
+}

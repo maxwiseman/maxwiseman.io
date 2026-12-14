@@ -1,26 +1,30 @@
 ---
+featured: true
+period: "Aug 2026"
+repo: "maxwiseman/overture"
+link: "https://maxw.news/"
 title: "Overture"
-description: "A news and publishing project spanning a web application, editorial tools, and a native iOS app with launch information."
-status: "Web and iOS development"
+description: "A news reader and publishing platform. I worked on the website, the editing tools, and an iOS app that also tracks upcoming launches."
 order: 4
 tech: ["react", "next"]
 ---
 
-Overture is a news and publishing project I've worked on across the web, backend, and a native iOS app. It brings together article reading, editorial tools, and rocket launch information.
-
-## What I've worked on
-
-- Integrating a content-management system into the web application, bringing editorial and reader-facing code into one runtime.
-- Publication caching and search behavior.
-- Native article and launch-detail interfaces in SwiftUI.
-- A cached proxy for launch information and cached map snapshots for launch sites.
+Overture is a news reader I worked on from both sides of the publish button. I brought the editing tools into the same web app as the articles and built views for reading stories and tracking rocket launches on iOS.
 
 ## Handling uncertain launch schedules
 
-Launch information isn't always an exact timestamp. A launch may have only a tentative window, and the interface needs to preserve that uncertainty. I worked on displaying schedules at the precision provided by the source, rather than presenting an exact date when one wasn't available.
+A countdown is easy to build when you know what you’re counting down to. Sometimes all the data says is “September.”
 
-## Working across the stack
+That made for an interesting problem in the SwiftUI app. A month can fit in a date field if you pick the first day at midnight. Then someone opens the app and sees a very confident countdown to a time nobody ever announced.
 
-This project has involved both feature development and debugging existing behavior. One production issue was a failure to load article images; I investigated the problem, fixed it, and checked that the homepage images rendered correctly.
+<Screens>
+  <Shot id="launches" caption="The next launch." alt="Overture’s iOS launch list with a featured mission, countdown, and upcoming flights." />
+  <Shot id="roman" caption="A launch with a countdown." alt="The Nancy Grace Roman Space Telescope mission card and a Falcon Heavy illustration." />
+  <Shot id="starship" caption="A month, with no exact day." alt="The Starship flight detail shows only September 2026 in place of a countdown." />
+</Screens>
 
-The publishing integration and launch-data work also involved local builds and simulator validation. Those pieces reached different stages, rather than shipping as one release.
+I kept track of how specific each date was. A launch with a confirmed time could have a countdown. One with just a month kept its month, all the way from the data source to the screen.
+
+## The publishing side
+
+I also worked on the cache and search behavior for published stories. For the launch pages, I built a proxy that caches the data and saves map snapshots of launch sites so the app can reuse them.

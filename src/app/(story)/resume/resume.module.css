@@ -1,0 +1,351 @@
+.resume {
+  max-width: 1900px;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  --body: var(--font-geist-sans), system-ui, sans-serif;
+}
+.resume > header {
+  height: var(--rail);
+}
+.document {
+  max-width: 920px;
+  margin: clamp(36px, 6svh, 84px) auto 0;
+  padding-bottom: 12svh;
+  font: 400 17px/1.55 var(--body);
+}
+.masthead,
+.section h2,
+.position {
+  font-family: var(--font-plex-mono), monospace;
+}
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1.3rem 2rem;
+}
+.masthead h1 {
+  font-size: clamp(44px, 5.35vw, 72px);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+.download {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 1.15em;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  padding-inline: 1em;
+  border: 1.5px solid;
+}
+@media (hover: hover) {
+  .masthead .download:hover {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+    text-decoration: none;
+  }
+}
+.masthead address {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 450 16px/1.85 var(--body);
+}
+.section {
+  margin-top: clamp(38px, 4.2vw, 60px);
+}
+.section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 1.3;
+  letter-spacing: 0.075em;
+  margin-bottom: 1.5rem;
+}
+.section h2::before,
+.section h2::after {
+  content: "";
+  height: 1.5px;
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 6px,
+    transparent 6px 11px
+  );
+}
+.section h2::before {
+  width: 28px;
+}
+.section h2::after {
+  flex: 1;
+}
+.entry {
+  display: flow-root;
+}
+.position {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.55rem 1.2rem;
+  flex-wrap: wrap;
+}
+.position h3 {
+  font-size: clamp(21px, 1.95vw, 26px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.position a svg {
+  display: inline-block;
+  vertical-align: -0.06em;
+}
+.role {
+  display: block;
+  margin-top: 0.5em;
+  font: 550 18px/1.45 var(--body);
+  letter-spacing: -0.01em;
+}
+.date {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.description {
+  color: var(--secondary-ink);
+  margin-top: 0.22em;
+}
+.bullets {
+  max-width: 82ch;
+  margin-top: 1em;
+}
+.bullets a {
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.bullets a:hover {
+  text-decoration-thickness: 2px;
+}
+.bullets li {
+  position: relative;
+  padding-left: 1.1em;
+  text-wrap: pretty;
+}
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.32em;
+  height: 0.32em;
+  background: currentColor;
+}
+.bullets li + li {
+  margin-top: 0.75em;
+}
+.entry + .entry {
+  margin-top: 2.25em;
+}
+.ribbon {
+  float: right;
+  width: 18%;
+  aspect-ratio: 123/74;
+  margin: 2.65rem 0 1rem 2rem;
+  background: currentColor;
+  mask: url("./ribbon.svg") center / contain no-repeat;
+}
+.skills > div {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  gap: 3%;
+}
+.skills > div + div {
+  margin-top: 0.85em;
+}
+.skills dt {
+  font-weight: 600;
+}
+@media screen and (max-width: 920px) {
+  .ribbon {
+    display: none;
+  }
+  .position h3 {
+    font-size: 21px;
+  }
+  .skills > div {
+    grid-template-columns: 32% 1fr;
+  }
+}
+@media screen and (max-width: 700px) {
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+  }
+  .masthead h1 {
+    font-size: clamp(37px, 10.7vw, 56px);
+  }
+  .masthead address {
+    align-items: flex-start;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .document {
+    font-size: 16px;
+  }
+  .section h2 {
+    font-size: 13px;
+    margin-bottom: 1.1rem;
+    gap: 0.7em;
+  }
+  .section h2::before {
+    width: 17px;
+  }
+  .position {
+    display: block;
+  }
+  .position h3 {
+    font-size: clamp(19px, 5vw, 22px);
+  }
+  .role {
+    font-size: 17px;
+  }
+  .date {
+    display: block;
+    margin-top: 0.5em;
+    font-size: 13px;
+  }
+  .skills > div {
+    display: block;
+  }
+}
+@page {
+  size: letter;
+  margin: 0;
+  background: white;
+}
+@media print {
+  :global(html):has(.resume) {
+    color-scheme: light !important;
+    background: white;
+  }
+  .resume {
+    padding: 0.35in 0.46in;
+    print-color-adjust: exact;
+    color-scheme: light;
+  }
+  .resume > header,
+  .download,
+  .position a svg {
+    display: none;
+  }
+  .document {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    font-size: 9.95pt;
+    line-height: 1.2;
+  }
+  .masthead {
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+  .masthead h1 {
+    font-size: 34pt;
+  }
+  .masthead address {
+    font-size: 9.45pt;
+    line-height: 1.35;
+    grid-row: 1;
+  }
+  .section {
+    margin-top: 9pt;
+  }
+  .section h2 {
+    font-size: 9.65pt;
+    line-height: 1.25;
+    margin-bottom: 5pt;
+  }
+  .section h2::before,
+  .section h2::after {
+    height: 0;
+    border-top: 0.7pt dashed;
+    background: none;
+  }
+  .section h2::before {
+    width: 16pt;
+  }
+  .position {
+    flex-wrap: nowrap;
+    gap: 4pt;
+  }
+  .position h3 {
+    font-size: 12pt;
+    line-height: 1.25;
+    text-wrap: wrap;
+    letter-spacing: -0.025em;
+  }
+  .role {
+    display: inline;
+    margin: 0;
+    font-size: 10pt;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .role::before {
+    content: "|";
+    margin-inline: 0.5em;
+    font-weight: 400;
+  }
+  .date {
+    font-size: 8.9pt;
+    line-height: 1;
+  }
+  .description {
+    margin-top: 1pt;
+    font-size: 9.65pt;
+  }
+  .bullets {
+    max-width: none;
+    margin-top: 3pt;
+  }
+  .bullets li {
+    padding-left: 9.7pt;
+  }
+  .bullets li::before {
+    top: 0.46em;
+    width: 3pt;
+    height: 3pt;
+  }
+  .bullets li + li {
+    margin-top: 2.5pt;
+  }
+  .ribbon {
+    width: 114pt;
+    margin: 4pt 0 0 10pt;
+    mask: none;
+    background: transparent url("./ribbon.svg") center / contain no-repeat;
+  }
+  .skills > div {
+    grid-template-columns: 28% 1fr;
+    font-size: 9.85pt;
+  }
+  .skills > div + div {
+    margin-top: 5.4pt;
+  }
+  .entry + .entry {
+    margin-top: 8pt;
+  }
+}

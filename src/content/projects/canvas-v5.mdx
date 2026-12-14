@@ -1,41 +1,33 @@
 ---
 featured: true
+period: "Jun – Oct 2026"
+repo: "maxwiseman/canvas-v5"
 title: "Canvas V5"
-description: "An alternate Canvas interface built around a local sync engine, with normalized data in IndexedDB and cloud sync for MCP access."
-status: "Ongoing project"
+description: "My take on Canvas. I built a browser extension that keeps classes, assignments, and course pages on my computer so I can move between them instantly."
 order: 1
-tech: ["react"]
+tech: ["react", "next", "postgresql", "drizzle"]
 ---
 
-Canvas V5 is an alternate interface for Canvas, bringing courses, assignments, pages, and other learning resources into a browser extension.
+I open Canvas to answer a pretty simple question. What do I need to do next?
 
-## The problem
+The answer might be in an assignment, a module, or a page my professor linked in the middle of a paragraph. I built Canvas V5 so I could move between all three without waiting for Canvas to load every time I clicked.
 
-Coursework involves moving between a lot of different kinds of information: an assignment's instructions, a course page, a file, and the submission itself. I've been working on an interface that makes those workflows easier to navigate.
+<Shot id="canvasHome" caption="The dashboard with three sample courses." alt="Canvas V5 shows course cards above a single list of upcoming assignments." />
 
-## What I've worked on
+## One assignment, several places
 
-- Assignment submission workflows for rich text, URLs, and files.
-- Draft persistence scoped to an account, course, and assignment, with drafts cleared after a successful submission.
-- A sync engine that normalizes Canvas API responses into a local IndexedDB database connected to the UI.
-- A cloud sync target that makes course data available to the MCP server.
-- Background refreshes triggered by browser push notifications from the MCP server.
-- Chrome and Firefox extension packages.
+Say I have a biology lab report due tomorrow. I can get to it from my planner or from the module with the lab instructions. Both views need to agree on when it’s due, even if my professor just pushed the deadline back.
 
-## The biggest engineering challenge: the sync engine
+<Shot id="canvasModules" caption="A biology module with the lab guide and report together." alt="Two sample biology modules group pages, files, assignments, and a quiz by topic." />
 
-The UI is connected to a local database in IndexedDB. A remote connection to the Canvas API updates that database, so navigation can read local data immediately while the sync engine revalidates it in the background.
+I wrote a sync engine that takes responses from the Canvas API and puts them in IndexedDB, a database in the browser. If two requests return information about the same assignment, they update the same record. The interface can show what it knows immediately and pick up changes as the extension syncs.
 
-The difficult part is keeping that local data consistent. Different Canvas API queries can return overlapping data, so the sync engine normalizes their responses before updating the database. Information returned by one query updates the same records used by another, and the UI reads from that shared local state.
+<Shot id="canvasPlanner" caption="The same lab report in the planner." alt="The planner sorts upcoming work by day across biology, history, and computer science." />
 
-This separates navigation from network requests: moving between views doesn't need to wait for another API response when the data is already available locally, and that data can be revalidated independently.
+## Keeping a draft around
+
+I also wanted to be able to start a submission, go check the instructions, and come back to what I’d written. The extension keeps drafts separate by account, class, and assignment. It clears the draft once Canvas confirms the submission went through.
 
 ## Extending sync to the cloud
 
-There is also an external sync target for cloud operations. In this architecture, only the client can access the Canvas API through the browser extension, so the client syncs data to a cloud database that the Model Context Protocol (MCP) server uses.
-
-When the MCP server needs refreshed data, it sends a browser push notification. That triggers a background script in the extension, which fetches new Canvas data and updates the cloud database. The server can request a refresh through the extension without needing direct access to the Canvas API.
-
-## Current work
-
-I'm continuing to develop the interface and its integrations. I'll add a visual walkthrough of the interface and sync flow as I update the portfolio.
+The browser extension is the part that can talk to Canvas. When my MCP server needs fresh data, it sends a push notification to the browser. The extension fetches the changes and updates the copy the server reads. I use Drizzle ORM to store that copy in PostgreSQL.
