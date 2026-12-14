@@ -127,6 +127,17 @@ void main(){
     p*=1.-.41*wide;
     p.y+=108.*wide;
   }
+  if(scene==6){
+    float open=windowed(a,.02,.37,.62,.99);
+    if(part==${part.pin}){
+      float pulse=fract(clock*.28-joint.x/48.);
+      ink-=.55*windowed(pulse,0.,.06,.09,.19)*motion;
+    }
+    if(part==${part.substrate} || part==${part.pin})p.z-=242.*open;
+    if(part==${part.chipCover})p.z+=242.*open;
+    view.x-=.57*open;
+    p*=1.-.19*open;
+  }
   vec3 model=p*.001;
   model.xz=rotate(-view.x)*model.xz;
   model.yz=rotate(-view.y)*model.yz;
@@ -151,6 +162,7 @@ uniform int columns;
 uniform float pixels;
 uniform float size;
 uniform float progress;
+uniform float entrance;
 uniform vec2 orbit;
 out vec4 positionAndSize;
 
@@ -193,6 +205,13 @@ vec4 fly(){
 }
 void main(){
   vec4 point=progress<0.?sampleSurface():fly();
+  if(progress<0. && entrance<1.){
+    // Grid Y increases downward. Keep the bottom-up edge uneven and
+    // preserve each occupied cell for a morph interrupted during entry.
+    float row=(float(gl_VertexID/columns)+.5)/float(columns);
+    float delay=.48*(1.-row)+.14*hash(float(gl_VertexID));
+    point.w*=max(.0001,smoothstep(delay,delay+.38,entrance));
+  }
   positionAndSize=point;
   gl_Position=point.w>0.?vec4(point.xy*vec2(2.,-2.),-point.z,1.):vec4(2.,2.,2.,1.);
   gl_PointSize=ceil(point.w*size*pixels)+2.;

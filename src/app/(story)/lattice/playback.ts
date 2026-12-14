@@ -4,6 +4,7 @@ import { chapterScroll } from "./scroll";
 import { gpu, type Pose } from "./gpu";
 import { scenes } from "./scenes";
 import { sample } from "./sample";
+import { advanceEntrance, cellScale } from "./entrance";
 
 function software(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
@@ -25,7 +26,7 @@ function software(canvas: HTMLCanvasElement) {
       ctx.clearRect(0, 0, w, w);
       ctx.fillStyle = palette().ink;
       for (const { x, y, size } of points) {
-        const side = size * p.size;
+        const side = size * p.size * cellScale(x, y, p.columns, p.entrance);
         ctx.fillRect(
           (x - side / 2) * w,
           (y - side / 2) * w,
@@ -61,7 +62,6 @@ export function mount(
     my = 0,
     clock = 0,
     pending = false;
-  const durations = [0, 1950, 3050, 2560, 2200, 3570];
   function preference() {
     interactive(!!gl && !reduced.matches);
     queue();
@@ -77,6 +77,7 @@ export function mount(
     action: 0,
     motion: true,
     columns: 96,
+    entrance: 0,
   };
 
   function queue() {
@@ -99,6 +100,10 @@ export function mount(
     }
     pose.motion = !reduced.matches;
     if (!pose.motion) flight = action = -1;
+    // A chapter change takes over from the first-load animation.
+    if (!pose.motion || (switched && !initial)) pose.entrance = 1;
+    else if (!initial && pose.entrance < 1)
+      pose.entrance = advanceEntrance(pose.entrance, dt);
     const turn = pose.motion
       ? turnRadians(distance, settings, scenes[next]!.maxRotation)
       : 0;
@@ -116,7 +121,8 @@ export function mount(
       if (pose.motion && settings.idle) clock += dt * 0.001;
       pose.time = pose.motion ? clock : 0;
     }
-    const duration = durations[next]!;
+    const { duration, rig } = scenes[next]!;
+    pose.rig = rig;
     if (action >= 0 && time - action >= duration) action = -1;
     pose.action = action < 0 ? 0 : Math.max(0, (time - action) / duration);
     if (!initial && switched && pose.motion && "prepare" in engine) {
@@ -143,7 +149,8 @@ export function mount(
     engine.pose(pose);
     if (
       pose.motion &&
-      ((next !== 0 && gl && settings.idle) ||
+      (pose.entrance < 1 ||
+        (next !== 0 && gl && settings.idle) ||
         Math.abs(pose.turn - turn) +
           Math.abs(pose.yaw - yaw) +
           Math.abs(pose.pitch - pitch) >

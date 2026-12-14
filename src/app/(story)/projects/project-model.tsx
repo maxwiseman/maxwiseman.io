@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useLayoutEffect, useRef } from "react";
 import { watchPalette } from "../palette";
+import { advanceEntrance } from "../lattice/entrance";
 import { ProjectStage, type Stage } from "./stage";
 import { archiveModels } from "./models/archive";
 import { models, type ProjectSlug } from "./models";
@@ -21,6 +22,7 @@ function animateModel(
   let id = 0,
     visible = true,
     first = true,
+    entrance = 0,
     mx = 0,
     my = 0,
     previous = 0;
@@ -45,6 +47,9 @@ function animateModel(
       first || reduced.matches
         ? 1
         : 1 - Math.exp(-Math.min(70, now - previous) / 76);
+    if (reduced.matches) entrance = 1;
+    else if (!first && entrance < 1)
+      entrance = advanceEntrance(entrance, now - previous);
     previous = now;
     const width = Math.max(
       1,
@@ -55,8 +60,11 @@ function animateModel(
     view.yaw += (yaw - view.yaw) * a;
     view.pitch += (pitch - view.pitch) * a;
     first = false;
-    stage.draw(ctx, slug, view.yaw, view.pitch, compact);
-    if (Math.abs(view.yaw - yaw) + Math.abs(view.pitch - pitch) > 0.0005)
+    stage.draw(ctx, slug, view.yaw, view.pitch, compact, entrance);
+    if (
+      entrance < 1 ||
+      Math.abs(view.yaw - yaw) + Math.abs(view.pitch - pitch) > 0.0005
+    )
       schedule();
   }
   function mouse(event: PointerEvent) {
@@ -75,7 +83,7 @@ function animateModel(
       visible = !!entry?.isIntersecting;
       if (visible) schedule();
     },
-    { rootMargin: "100px" },
+    { rootMargin: "0px" },
   );
   observer.observe(frame);
   resize.observe(frame);

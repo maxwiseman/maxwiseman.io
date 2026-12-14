@@ -70,7 +70,12 @@ export function metadataFor(page: Page): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      types: {
+        "text/markdown": path === "/" ? "/experience.md" : path + ".md",
+      },
+    },
     openGraph: {
       type: path.startsWith("/projects/") ? "article" : "website",
       title,
@@ -139,7 +144,11 @@ export function StructuredData({
               },
             }
           : { author }),
-        ...(project && { headline: project.title, mainEntityOfPage: url }),
+        ...(project && {
+          headline: project.title,
+          mainEntityOfPage: url,
+          ...(project.tech.length && { keywords: project.tech }),
+        }),
         ...(list && {
           mainEntity: {
             "@type": "ItemList",

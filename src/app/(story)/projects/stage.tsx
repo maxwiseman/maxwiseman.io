@@ -10,6 +10,7 @@ import { gpu, type Pose } from "../lattice/gpu";
 import type { Mesh } from "../lattice/mesh";
 import { palette } from "../palette";
 import { sample } from "../lattice/sample";
+import { cellScale } from "../lattice/entrance";
 import { models, type ProjectSlug } from "./models";
 
 const slugs = Object.keys(models) as ProjectSlug[];
@@ -30,6 +31,7 @@ function createStage() {
     time: 0,
     motion: false,
     columns: 88,
+    entrance: 1,
   };
   let buffer: HTMLCanvasElement | undefined;
   let renderer: ReturnType<typeof gpu> | undefined;
@@ -64,10 +66,12 @@ function createStage() {
       yaw: number,
       pitch: number,
       compact: boolean,
+      entrance: number,
     ) {
       const w = ctx.canvas.width;
       if (!buffer) setup();
       pose.columns = compact ? 62 : 88;
+      pose.entrance = entrance;
       pose.index = slugs.indexOf(slug);
       const view = views[pose.index]!;
       view.yaw = yaw;
@@ -82,13 +86,15 @@ function createStage() {
         meshes.set(pose.index, mesh);
         ctx.clearRect(0, 0, w, w);
         ctx.fillStyle = palette().ink;
-        for (const { x, y, size } of sample(mesh, view, pose.columns))
+        for (const { x, y, size } of sample(mesh, view, pose.columns)) {
+          const side = size * cellScale(x, y, pose.columns, entrance);
           ctx.fillRect(
-            (x - size / 2) * w,
-            (y - size / 2) * w,
-            size * w,
-            size * w,
+            (x - side / 2) * w,
+            (y - side / 2) * w,
+            side * w,
+            side * w,
           );
+        }
       }
     },
     destroy() {

@@ -15,4 +15,7 @@ export const part = {
   plume: 12,
   smoke: 13,
   trace: 14,
+  substrate: 15,
+  pin: 16,
+  chipCover: 17,
 } as const;

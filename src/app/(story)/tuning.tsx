@@ -29,6 +29,7 @@ import {
 } from "./dev-settings";
 const scenes = [
   ["Introduction", "Select the portrait to start"],
+  ["Today", "MW chip with separable layers"],
   ["Laptop", "Moving sun and closing lid"],
   ["PC", "Spinning fans and rebuild"],
   ["Browser", "Clicking cursor and game"],
@@ -38,11 +39,13 @@ const scenes = [
 
 const features = [
   "Square lattice on 3D models",
+  "Squares scale in from the bottom on load",
   "Ramped scroll and mouse tilt",
   "Portrait scroll limited to 6°",
   "Particle morphs between scenes",
   "Scroll pauses only during morphs",
   "WWDC lifetime calculation",
+  "Skills and project links on slide two",
   "Mobile layout and reduced motion",
 ];
 const tabs = ["Controls", "Checklist"] as const;
@@ -102,6 +105,8 @@ const navigation = [
   "Linked projects and two-column skills",
   "30 individual share cards",
   "Search metadata and sitemap",
+  "Markdown résumé and project articles",
+  "Experience summary and llms.txt",
   "Monospace titles and inline section labels",
   "System theme by default",
   "Dark Reader dynamic mode opt-out",

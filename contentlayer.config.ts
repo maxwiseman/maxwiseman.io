@@ -118,21 +118,7 @@ export const Project = defineDocumentType(() => ({
     tech: {
       type: "list",
       required: true,
-      of: {
-        type: "enum",
-        options: [
-          "react",
-          "next",
-          "cloudflare",
-          "drizzle",
-          "tailwind",
-          "vercel",
-          "shadcn",
-          "turso",
-          "postgresql",
-          "sqlite",
-        ],
-      },
+      of: { type: "string" },
     },
   },
   computedFields: {

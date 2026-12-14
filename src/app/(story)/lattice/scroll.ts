@@ -11,6 +11,7 @@ export function chapterScroll(
   const page = root.firstElementChild!;
   const turns = 2 * last + 1;
   let step = 0,
+    shift = 0,
     current = -1,
     requested: number | null = null;
   let locked = false;
@@ -49,10 +50,12 @@ export function chapterScroll(
       window.scrollTo({ top, behavior: "instant" });
   }
   function resize() {
-    const progress = step ? window.scrollY / step : 0;
+    // A shorter viewport may clamp scrollY before ResizeObserver runs.
+    // Restore the last rendered position in chapter units.
+    const progress = current * 2 + shift;
     root.style.height = trackHeight(last, settings.distance);
     const next = Math.max(1, (root.offsetHeight - page.clientHeight) / turns);
-    if (step && Math.abs(next - step) > 0.01) center(progress * next);
+    if (current >= 0 && Math.abs(next - step) > 0.01) center(progress * next);
     step = next;
     queue();
   }
@@ -81,6 +84,7 @@ export function chapterScroll(
     ) {
       current = requested ?? current + Math.sign(travel);
       requested = null;
+      shift = 0;
       center(current * 2 * step);
       return { index: current, shift: 0 };
     }
@@ -88,7 +92,8 @@ export function chapterScroll(
       center(current * 2 * step);
       return { index: current, shift: 0 };
     }
-    return { index: current, shift: Math.max(-1, Math.min(1, travel)) };
+    shift = Math.max(-1, Math.min(1, travel));
+    return { index: current, shift };
   }
   function wheel(e: WheelEvent) {
     if (released) {

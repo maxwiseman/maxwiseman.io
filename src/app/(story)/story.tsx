@@ -10,6 +10,7 @@ import s from "./story.module.css";
 
 const chapters = [
   ["Introduction", "Max Wiseman in an aviation headset"],
+  ["Today", "A microchip with the MW monogram on its lid"],
   ["Second grade", "A laptop displaying a pixel mountain landscape"],
   ["Sixth grade", "A PC tower with its side panel removed"],
   ["Eighth grade", "An HTML tag and cursor in a browser window"],
@@ -18,6 +19,7 @@ const chapters = [
 ] as const;
 const actions = [
   "Start the story",
+  "Separate and reassemble the chip layers",
   "Close and reopen the laptop",
   "Take the PC apart and rebuild it",
   "Run the web game",
@@ -51,6 +53,33 @@ function Writing({ index, percent }: { index: number; percent: number }) {
     case 1:
       return (
         <>
+          <h2>What I build</h2>
+          <p>
+            I build live displays for{" "}
+            <Link href="/projects/ascent">Ascent</Link> with TypeScript, React,
+            and Electron. For{" "}
+            <Link href="/projects/glass-operator">GLASS Operator</Link>, I wrote
+            a 500 Hz simulator in Rust.
+          </p>
+          <p>
+            I built the sync engine for{" "}
+            <Link href="/projects/canvas-v5">Canvas V5</Link> with IndexedDB and
+            PostgreSQL. At Aminara Technologies, I worked on keeping chats in
+            sync across devices.
+          </p>
+          <div className={s.contact}>
+            <Link href="/projects">
+              Projects <Arrow />
+            </Link>
+            <Link href="/resume">
+              Résumé <Arrow />
+            </Link>
+          </div>
+        </>
+      );
+    case 2:
+      return (
+        <>
           <h2>My first laptop</h2>
           <p>
             I got a hand-me-down laptop in second grade and started tinkering
@@ -62,7 +91,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
           </p>
         </>
       );
-    case 2:
+    case 3:
       return (
         <>
           <h2>$200 in parts</h2>
@@ -76,7 +105,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
           </p>
         </>
       );
-    case 3:
+    case 4:
       return (
         <>
           <h2>Bored in class</h2>
@@ -91,7 +120,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
           </p>
         </>
       );
-    case 4:
+    case 5:
       return (
         <>
           <h2>My first users</h2>
@@ -109,7 +138,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
           </p>
         </>
       );
-    case 5:
+    case 6:
       return (
         <>
           <h2>Rocket software</h2>
@@ -194,8 +223,10 @@ export function Story({ percent }: { percent: number }) {
             <Arrow direction={index === last ? "up" : "down"} />
             {index === 0 ? (
               <span>
-                Scroll<span className={s.wide}> for my story</span>
+                Scroll<span className={s.wide}> for more</span>
               </span>
+            ) : index === 1 ? (
+              <span className={s.timeline}>How I got here</span>
             ) : index === last ? (
               <span>
                 <span className={s.wide}>Back to </span>top

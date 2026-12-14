@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { Camera, Mesh } from "../lattice/mesh";
-import { scenes } from "../lattice/scenes";
+import { laptopScene, towerScene } from "../lattice/scenes";
 import { sample } from "../lattice/sample";
 import { models, type ProjectSlug } from "../projects/models";
 import { cardSize } from "../search";
@@ -52,12 +52,12 @@ const main = {
   home: {
     title: "Max Wiseman",
     caption: "Computer Engineering Student\nUniversity of Tennessee, Knoxville",
-    model: scenes[1]!,
+    model: laptopScene,
   },
   projects: {
     title: "Projects",
     caption: "From browser games to rocket test software",
-    model: scenes[2]!,
+    model: towerScene,
   },
   resume: {
     title: "Résumé",

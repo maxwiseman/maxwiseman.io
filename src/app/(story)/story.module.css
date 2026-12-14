@@ -305,6 +305,9 @@
   .advance {
     text-transform: capitalize;
   }
+  .timeline {
+    text-transform: none;
+  }
 }
 @media (max-aspect-ratio: 9/10),
   (max-width: 780px) and (orientation: portrait),
@@ -359,6 +362,17 @@
     width: 9px;
     height: 9px;
     border-width: 1.5px;
+  }
+}
+@media (max-width: 420px) {
+  .controls nav {
+    margin-right: 0;
+  }
+  .controls nav button:nth-last-child(-n + 2) small {
+    right: 0;
+  }
+  .counter {
+    display: none;
   }
 }
 @media (max-width: 550px) and (max-height: 620px) {

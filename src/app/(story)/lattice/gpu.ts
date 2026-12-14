@@ -19,6 +19,7 @@ export type Pose = {
   action: number;
   motion: boolean;
   columns: number;
+  entrance: number;
 };
 
 export function gpu(
@@ -123,6 +124,7 @@ export function gpu(
     pixels = dotLocation("pixels"),
     pitch = dotLocation("columns"),
     progress = dotLocation("progress"),
+    entrance = dotLocation("entrance"),
     orbit = dotLocation("orbit");
 
   function resize(n: number) {
@@ -237,6 +239,7 @@ export function gpu(
     gl.drawElements(gl.TRIANGLES, model.count, gl.UNSIGNED_SHORT, 0);
     gl.useProgram(lattice);
     gl.uniform1f(size, p.size);
+    gl.uniform1f(entrance, p.entrance);
     gl.uniform2f(orbit, p.yaw * 0.16, p.pitch * 0.16);
     count = columns * columns;
     points(-1, silent);
