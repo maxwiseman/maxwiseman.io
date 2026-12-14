@@ -8,6 +8,7 @@ export function markdown(content: string, canonical: string) {
   return new Response(content.trim() + "\n", {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
+      Vary: "Accept",
       Link: "<" + origin + canonical + '>; rel="canonical"',
     },
   });

@@ -28,9 +28,6 @@
   --margin: clamp(22px, 6.8vw, 130px);
   --rail: clamp(66px, 12svh, 156px);
 }
-:global(body):has(.paper) > footer {
-  display: none;
-}
 .paper a {
   color: inherit;
 }

@@ -10,7 +10,7 @@ Use Node.js 20.9 or newer and Bun. Run `bun install --frozen-lockfile`, then
 ## Editing the site
 
 - The home page, projects, and résumé share the layout in `src/app/(story)`.
-- Edit the timeline in `story.tsx`. The six meshes and their camera settings are in
+- Edit the timeline in `story.tsx`. The seven meshes and their camera settings are in
   `lattice/scenes.ts`. Motion defaults live in `lattice/settings.ts`. The portrait
   has its own 6° limit.
 - The WWDC percentage is computed on the server and refreshed daily. The optional
@@ -30,6 +30,18 @@ Use Node.js 20.9 or newer and Bun. Run `bun install --frozen-lockfile`, then
 - The résumé uses `resume/content.json`. Update `public/max-wiseman-resume.pdf`
   alongside it. Keep private contact details out of both files. The web page has
   a one-page print layout for US Letter.
+
+## Markdown
+
+Request any portfolio page with `Accept: text/markdown` to get its Markdown
+alternate at the same URL. For example, run
+`curl -H 'Accept: text/markdown' https://maxwiseman.io/projects/ascent`.
+Explicit HTML and Markdown preferences use their quality weights, with HTML
+winning ties. Wildcards alone keep the normal HTML page.
+
+The homepage maps to `/experience.md`. Append `.md` to the résumé, project
+index, or project article URL to request Markdown directly. These links also
+appear in `/llms.txt`.
 
 ## Appearance and development tools
 

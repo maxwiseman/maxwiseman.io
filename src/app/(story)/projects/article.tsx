@@ -5,7 +5,6 @@ import { Shot, Screens, Screenshots } from "./shot";
 import type { ComponentProps } from "react";
 
 function ArticleLink(props: ComponentProps<"a">) {
-  if (props.className === "subheading-anchor") return null;
   if (props.href?.startsWith("/projects/"))
     return <PageLink href={props.href}>{props.children}</PageLink>;
   return <a {...props} />;

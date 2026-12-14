@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { markdownPath } from "@/markdown-path";
 import { models } from "./projects/models";
 import type { projects } from "./projects/data";
 
@@ -73,7 +74,7 @@ export function metadataFor(page: Page): Metadata {
     alternates: {
       canonical: path,
       types: {
-        "text/markdown": path === "/" ? "/experience.md" : path + ".md",
+        "text/markdown": markdownPath(path),
       },
     },
     openGraph: {
