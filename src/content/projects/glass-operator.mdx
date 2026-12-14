@@ -2,21 +2,41 @@
 featured: true
 period: "Oct 2026 – Present"
 title: "GLASS Operator"
-description: "A training simulator for our rocketry team. We can practice at a desk and compare a run with data recorded during a real test."
+description: "I built the desktop app for our rocketry team’s hardware-in-the-loop testing system, with eight live channels and a 500 Hz simulator."
 order: 3
 tech: []
 ---
 
-At UT, I work on [Ascent](/projects/ascent), the software our rocketry team uses on test day. GLASS Operator gives us a way to practice at a desk between tests.
+After a rocket test, I can open [Ascent](/projects/ascent) and see exactly what our instruments recorded. What I really want to do at that point is grab one of those graphs, change something, and see how the rest of the system reacts.
 
-<Shot id="glass" caption="The GLASS Operator simulator at rest." alt="An instrument display with a simulated system diagram, a row of readings, and the training panel on the right." />
+GLASS is our rocketry team’s hardware-in-the-loop testing system. The idea is to give real hardware the signals it would see during a test while we control what’s happening on the other end. I built GLASS Operator, the desktop app where we can replay a test, adjust individual signals, or run a simulation.
 
-## Making a simulation readable
+<Shot id="glassDashboard" caption="Eight signals from a three-minute practice session." alt="Eight instrument panels with small graphs and dials above a shared playback timeline." />
 
-I built the desktop interface in Rust using Rune. A lot of my work on it comes down to timing. A number can change instantly on screen, but a sound that cuts off a second too late can make it feel like something is still happening.
+## The two halves of a graph
 
-I worked on how the sound and animation follow the simulated flow. A short burst sounds different from a sustained flow, and both the visual effect and the audio fade away as the flow drops.
+Each of the eight channels has a graph with a line marking the present. To the left is the signal we’ve already produced. To the right is a preview of what’s coming up in the recording.
 
-## Comparing a run
+Say I’m playing back a test and I turn up the gain on one channel. I want to see the change as I drag the knob. I also want to see what the signal looked like a second ago, before I touched anything.
 
-The app can also play back telemetry recorded by the team. That gives us a reference for what we see in the simulator and a way to revisit a test long after we’ve packed up for the day.
+That meant keeping track of two clocks. One tells me where I am in the recording. I can pause it, slow it down, or drag it backward. The other tracks the output over time. I keep a short history of that output so I can rewind the recording and still see the first pass on the graph.
+
+## What a recording can’t tell me
+
+If I change something halfway through a recording, I already know how the recording ends. To see how that change might affect the rest of the test, I needed a model of the system.
+
+<Shot id="glass" caption="The simulator at the beginning of a session." alt="A simulated system diagram with a strip of readings across the top and a separate control panel on the right." />
+
+I used data from our November 11 Big Liquid test to tune the simulation. One of the most useful checks was to replay the timing of the actual test in the model and compare the resulting curves with what we recorded. The simulation tracks our test data closely, including the rise in thrust and how long it lasts.
+
+Two runs can hit the same peak and look completely different on a graph. When I’m practicing, I care about the part leading up to that peak. That’s when I have a chance to notice a trend.
+
+<Shot id="glassRun" caption="The same simulator during a run. The readings, animation, and sound all follow the simulation." alt="The simulator shows an orange plume, illuminated lines, and updated readings across the top." />
+
+## Keeping up with 500 Hz
+
+The simulator runs at 500 Hz. That gives the model at most two milliseconds of simulated time per step. In the time it takes a 60 Hz display to draw one frame, the model can take eight or nine steps.
+
+I wrote the app in Rust with Rune. Between frames, I divide the elapsed time into small steps and let the model catch up. Then I check whether anything on the screen has changed. When I’m looking at the simulator, the dashboard can keep collecting data without asking the app to redraw every time a new point lands on a graph.
+
+Sound was another way to tell whether I’d gotten the timing right. As the simulated flow drops, the plume shrinks and the sound dies away with it. If I can still hear something after the graph has gone quiet, I’m going to wonder which one to believe.

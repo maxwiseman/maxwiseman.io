@@ -3,31 +3,43 @@ featured: true
 period: "Jun – Oct 2026"
 repo: "maxwiseman/canvas-v5"
 title: "Canvas V5"
-description: "My take on Canvas. I built a browser extension that keeps classes, assignments, and course pages on my computer so I can move between them instantly."
+description: "I built a browser extension that syncs course material ahead of time so Canvas pages open instantly and my MCP server can answer questions with the browser closed."
 order: 1
 tech: ["react", "next", "postgresql", "drizzle"]
 ---
 
-I open Canvas to answer a pretty simple question. What do I need to do next?
+I wanted every page in Canvas to open instantly. That sounds a little excessive until you try to figure out what you’re supposed to turn in for a lab.
 
-The answer might be in an assignment, a module, or a page my professor linked in the middle of a paragraph. I built Canvas V5 so I could move between all three without waiting for Canvas to load every time I clicked.
+I’ll start in the planner, open the assignment, realize the instructions are in a module, go find the lab guide, then go back to the assignment to submit it. By the end of that trip I’ve probably loaded the same information three times.
+
+I built Canvas V5 around a simple goal. By the time I click a link, I want the data for that page to be on my computer.
 
 <Shot id="canvasHome" caption="The dashboard with three sample courses." alt="Canvas V5 shows course cards above a single list of upcoming assignments." />
 
-## One assignment, several places
+## One lab report, one deadline
 
-Say I have a biology lab report due tomorrow. I can get to it from my planner or from the module with the lab instructions. Both views need to agree on when it’s due, even if my professor just pushed the deadline back.
+The tricky part of writing the sync engine was deciding what to save. If I saved a copy of each page, I’d have one due date on the dashboard, another in the planner, and a third on the assignment itself. What happens when my professor gives us an extra day?
+
+I normalize the data as it comes in. That means taking the different ways Canvas describes the same assignment and giving it one record that the rest of the app can refer to. The extension saves those records in IndexedDB, a database built into the browser. When I reopen Canvas, I can start with the last sync while the next one runs.
 
 <Shot id="canvasModules" caption="A biology module with the lab guide and report together." alt="Two sample biology modules group pages, files, assignments, and a quiz by topic." />
 
-I wrote a sync engine that takes responses from the Canvas API and puts them in IndexedDB, a database in the browser. If two requests return information about the same assignment, they update the same record. The interface can show what it knows immediately and pick up changes as the extension syncs.
+## Finding the pages Canvas leaves out
+
+One of my favorite edge cases is a course where the professor has turned off the Pages tab. The course homepage can still be full of links to perfectly good pages. If I only asked Canvas for a list of pages, I’d miss them.
+
+So the sync engine follows links inside course content, too. If it finds a page it’s already picked up from a module, it can reuse that data. I had to be careful about what counted as a hit, though. Sometimes a module gives me the title of a page and nothing else. I still need to go get the body.
+
+I also look ahead when you’re working through a module. The extension starts loading information about the neighboring items while you’re reading. If you hit Next while that request is still running, the page can use the same request.
 
 <Shot id="canvasPlanner" caption="The same lab report in the planner." alt="The planner sorts upcoming work by day across biology, history, and computer science." />
 
-## Keeping a draft around
+One thing I want to survive that trip through the module is my half-written submission. I keep drafts separate by account, course, and assignment. I wait for Canvas to confirm that it received the submission before clearing the draft.
 
-I also wanted to be able to start a submission, go check the instructions, and come back to what I’d written. The extension keeps drafts separate by account, class, and assignment. It clears the draft once Canvas confirms the submission went through.
+## Asking about a class with Canvas closed
 
-## Extending sync to the cloud
+Then I wanted to ask an AI assistant “What’s due tomorrow?” with my laptop asleep. My Model Context Protocol (MCP) server can’t reach into a closed browser and read IndexedDB.
 
-The browser extension is the part that can talk to Canvas. When my MCP server needs fresh data, it sends a push notification to the browser. The extension fetches the changes and updates the copy the server reads. I use Drizzle ORM to store that copy in PostgreSQL.
+I gave the sync engine a second place to put the data. I use Drizzle ORM to keep a cache in PostgreSQL. The browser and server share the code that normalizes Canvas responses and computes a hash of each record’s contents. A change to the lab instructions matters. Canvas sending the same fields in a different order doesn’t.
+
+The MCP server can answer from the last successful sync. If I ask for fresh data, it can contact Canvas directly for accounts connected with a token, or send a push notification asking the extension to sync a browser session. That distinction matters when the browser is offline. I can still see the last set of assignments and check how recently they were synced.

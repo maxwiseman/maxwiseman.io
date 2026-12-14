@@ -42,6 +42,10 @@
 .photo canvas[hidden] {
   display: none;
 }
+.screen:has(> canvas[hidden]),
+.photo:has(> canvas[hidden]) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
 .figure figcaption {
   margin-top: 0.95em;
   font-size: clamp(13px, 1.03vw, 16px);

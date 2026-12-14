@@ -114,10 +114,12 @@ export function Shot({ id, caption, alt }: Entry) {
     if (revealed) return;
     const img = photo.current!,
       canvas = layer.current!;
+    let stopPeek: (() => void) | undefined;
     let frame = 0;
     function paint() {
       if (!img.naturalWidth || !canvas.clientWidth) return;
-      lattice(canvas, img);
+      stopPeek?.();
+      stopPeek = lattice(canvas, img);
       setState("ready");
     }
     function redraw() {
@@ -132,6 +134,7 @@ export function Shot({ id, caption, alt }: Entry) {
     window.addEventListener(imagesChanged, redraw);
     return () => {
       resize.disconnect();
+      stopPeek?.();
       cancelAnimationFrame(frame);
       unwatch();
       img.removeEventListener("load", redraw);

@@ -37,6 +37,13 @@ function sampleInk(
   return ink;
 }
 
+// Snap tiny marks to device pixels so white space has an even texture.
+// Use the resting size during animation to keep the center fixed.
+function squareCenter(center: number, side: number) {
+  if (side > 2.5) return center;
+  return Math.round(center - side / 2) + side / 2;
+}
+
 export type Origin = { x: number; y: number; columns: number; box?: DOMRect };
 
 // The thumbnail and the enlarged image share a grid, so each block has
@@ -65,21 +72,24 @@ export function lattice(
   ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = colors.ink;
+  // Keep blank areas visible at rest. Both reveal effects scale from this
+  // size so each square can still shrink all the way to zero.
+  const minimumSide = (sx * settings.minimum) / 100;
   for (let i = 0; i < ink.length; i++) {
-    const side =
-      sx *
-      clamp((settings.ink / 100) * Math.pow(ink[i]!, 100 / settings.contrast));
+    const intensity =
+      (settings.ink / 100) * Math.pow(ink[i]!, 100 / settings.contrast);
+    const side = Math.max(minimumSide, sx * clamp(intensity));
     ink[i] = side;
     if (side > 0.28)
       ctx.fillRect(
-        ((i % cols) + 0.5) * sx - side / 2,
-        (Math.floor(i / cols) + 0.5) * sy - side / 2,
+        squareCenter(((i % cols) + 0.5) * sx, side) - side / 2,
+        squareCenter((Math.floor(i / cols) + 0.5) * sy, side) - side / 2,
         side,
         side,
       );
   }
   canvas.dataset.columns = String(cols);
-  if (!origin) return;
+  if (!origin) return hoverPreview(canvas, ctx, ink, cols);
   const px = origin.x * w,
     py = origin.y * h;
   const far = Math.hypot(Math.max(px, w - px), Math.max(py, h - py));
@@ -92,8 +102,8 @@ export function lattice(
       y = Math.floor(i / cols);
     const left = Math.round(x * sx),
       top = Math.round(y * sy);
-    const cx = (x + 0.5) * sx,
-      cy = (y + 0.5) * sy;
+    const cx = squareCenter((x + 0.5) * sx, side),
+      cy = squareCenter((y + 0.5) * sy, side);
     const dx = cx - px,
       dy = cy - py,
       distance = Math.hypot(dx, dy);
@@ -147,5 +157,155 @@ export function lattice(
   return () => {
     cancelAnimationFrame(frame);
     canvas.hidden = true;
+  };
+}
+
+// Keep each square anchored to the grid. The paper under it shrinks too,
+// so the image shows through the gaps without fading the ink.
+function hoverPreview(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  ink: Float32Array,
+  cols: number,
+) {
+  const rows = ink.length / cols;
+  const sx = canvas.width / cols,
+    sy = canvas.height / rows;
+  const { paper, ink: color } = palette();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const base = document.createElement("canvas");
+  const active = new Map<number, { amount: number; released: number }>();
+  let x = 0,
+    y = 0,
+    radius = 0;
+  let frame = 0,
+    last = 0;
+
+  function draw(now: number) {
+    frame = 0;
+    const elapsed = Math.max(0, now - last);
+    last = now;
+    ctx.drawImage(base, 0, 0);
+    let moving = false;
+
+    for (const [index, cell] of active) {
+      const col = index % cols,
+        row = Math.floor(index / cols);
+      const cx = squareCenter((col + 0.5) * sx, ink[index]!),
+        cy = squareCenter((row + 0.5) * sy, ink[index]!);
+      const distance = Math.hypot(cx - x, cy - y);
+      const target = radius ? clamp((1 - distance / radius) / 0.72) : 0;
+      if (reduced.matches) {
+        cell.amount = target;
+      } else if (target >= cell.amount) {
+        cell.amount = Math.min(target, cell.amount + elapsed / 65);
+        cell.released = 0;
+      } else {
+        // Each cell holds its smallest size briefly before growing back.
+        if (!cell.released) cell.released = now;
+        const growth = Math.min(elapsed, Math.max(0, now - cell.released - 95));
+        cell.amount = Math.max(target, cell.amount - growth / 185);
+      }
+      if (cell.amount !== target) moving = true;
+      if (!cell.amount) {
+        if (!target) active.delete(index);
+        continue;
+      }
+
+      const t = cell.amount;
+      const scale = 1 - t * t * (3 - 2 * t);
+      const left = Math.round(col * sx),
+        top = Math.round(row * sy);
+      const width = Math.round((col + 1) * sx) - left;
+      const height = Math.round((row + 1) * sy) - top;
+      ctx.clearRect(left, top, width, height);
+      if (!scale) continue;
+      ctx.fillStyle = paper;
+      ctx.fillRect(
+        left + (width * (1 - scale)) / 2,
+        top + (height * (1 - scale)) / 2,
+        width * scale,
+        height * scale,
+      );
+      const side = ink[index]! * scale;
+      ctx.fillStyle = color;
+      ctx.fillRect(cx - side / 2, cy - side / 2, side, side);
+    }
+    if (moving) frame = requestAnimationFrame(draw);
+    else if (!active.size) base.width = 0;
+  }
+
+  function schedule() {
+    if (frame || !active.size) return;
+    last = performance.now();
+    frame = requestAnimationFrame(draw);
+  }
+
+  let pointer: PointerEvent | undefined;
+  function track() {
+    if (!pointer) return;
+    const box = canvas.getBoundingClientRect();
+    const dx = pointer.clientX - box.left;
+    const dy = pointer.clientY - box.top;
+    const reach = Math.min(box.width * 0.22, 96);
+    // Include the space outside the image so the first row of squares
+    // meets the very edge of the falloff as the pointer approaches.
+    if (
+      !box.width ||
+      !box.height ||
+      Math.hypot(
+        Math.max(0, -dx, dx - box.width),
+        Math.max(0, -dy, dy - box.height),
+      ) >= reach
+    ) {
+      if (radius) {
+        radius = 0;
+        schedule();
+      }
+      return;
+    }
+    if (!active.size) {
+      base.width = canvas.width;
+      base.height = canvas.height;
+      base.getContext("2d")!.drawImage(canvas, 0, 0);
+    }
+    x = (dx * canvas.width) / box.width;
+    y = (dy * canvas.height) / box.height;
+    radius = (reach * canvas.width) / box.width;
+    const left = Math.max(0, Math.floor((x - radius) / sx));
+    const right = Math.min(cols, Math.ceil((x + radius) / sx));
+    const top = Math.max(0, Math.floor((y - radius) / sy));
+    const bottom = Math.min(rows, Math.ceil((y + radius) / sy));
+    for (let row = top; row < bottom; row++) {
+      for (let col = left; col < right; col++) {
+        const index = row * cols + col;
+        if (!active.has(index)) active.set(index, { amount: 0, released: 0 });
+      }
+    }
+    schedule();
+  }
+
+  function move(event: PointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    pointer = event;
+    track();
+  }
+  function leave() {
+    pointer = undefined;
+    radius = 0;
+    if (active.size) schedule();
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("scroll", track);
+  window.addEventListener("blur", leave);
+  document.addEventListener("pointerleave", leave);
+  window.addEventListener("pointercancel", leave);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("scroll", track);
+    window.removeEventListener("blur", leave);
+    document.removeEventListener("pointerleave", leave);
+    window.removeEventListener("pointercancel", leave);
   };
 }

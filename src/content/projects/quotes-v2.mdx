@@ -3,21 +3,39 @@ featured: true
 period: "Jun – Aug 2024"
 repo: "maxwiseman/quotes"
 title: "Quotes"
-description: "A search engine for TV dialogue. Type the part of a line you remember and jump straight to the clip where someone said it."
+description: "I indexed 187,156 TV quotes from about 500 GB of video so I could search for a line and play the scene around it."
 order: 7
 tech: ["react", "next", "turso", "sqlite", "drizzle"]
 ---
 
-I can remember a line from a TV show a lot more often than I can remember which episode it came from. I wanted to type a few words and watch the scene.
+I’m a big fan of Top Gear. I can remember something one of the presenters said years ago, sometimes word for word, and have absolutely no idea which of the hundreds of episodes it was in.
 
-My first version, Office Quotes, let me browse transcripts. For Quotes, I wanted the search result itself to be playable.
+That’s a problem when you’re trying to show somebody a clip. By the time you’ve found it, the conversation has moved on.
+
+I’d already built Office Quotes around an existing collection of transcripts. For Top Gear, I had about **500 GB of video** and no team of people to sit down and transcribe it. I did have subtitles.
 
 <Shot id="quotes" caption="Searching two sample episodes for “window.”" alt="Quotes groups three matching lines by episode, with a timestamp and play button beside each result." />
 
-## Building the quote library
+## An index hiding in the video
 
-Subtitles already have the two things I needed. They tell me what somebody said and exactly when they said it. I used FFmpeg to extract the captions and stored each line with its episode and start and end times. The Next.js app uses Drizzle ORM to query the SQLite database on Turso.
+A subtitle tells you three things I cared about. There’s the line itself, the moment it should appear on screen, and the moment it should disappear. Put those together with the episode it came from and you’ve got everything you need to find a quote and play it back.
 
-## From a quote to a clip
+I wrote a script that walked through the episode folders and used FFmpeg to pull the subtitle tracks out of the MKV files. I parsed the resulting SRT files and saved each entry’s text, position in the subtitle track, and start and end times alongside a reference to its episode.
 
-When you hit play, a Go service uses those timestamps to cut the clip with FFmpeg and convert it into something the browser can play. I added a temporary cache because a browser can ask for the same clip more than once, and I only wanted to do that work once.
+That gave me **187,156 searchable quotes**. I used Drizzle ORM to put them in a SQLite database hosted on Turso. Searching a few words only takes a database query. The video files can sit right where they are.
+
+## How long is a joke?
+
+My favorite part of this project was deciding what the play button should do. A subtitle might last two seconds. Cut the clip exactly there and you get the punchline with none of the setup. You also miss the look on the other two presenters’ faces afterward.
+
+I gave the clip about 30 seconds of room on either side of the line. That made it much more useful for finding a whole exchange. It also meant that if I generated a clip for every quote, I’d be saving the same minute of video over and over again.
+
+## One play button, several requests
+
+I split the work between Next.js and a Go service running alongside the videos. The browser asks for a quote by ID. Next.js looks up the episode and subtitle entry, and the Go service uses FFmpeg to cut that part of the episode and convert it to an MP4.
+
+From the browser’s point of view, it’s an ordinary video URL. I could drop it straight into a video tag.
+
+A browser can request one part of a video, then come back for another part. If I ran FFmpeg on every request, I could end up cutting the same clip several times for a single click. I cached the generated MP4 by quote ID so the next request could read the file I’d just made.
+
+That left me with a search engine where I could type the handful of words I remembered and get back the whole minute I was trying to show someone.

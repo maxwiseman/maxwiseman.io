@@ -2,29 +2,55 @@
 featured: true
 period: "Oct 2026 – Present"
 title: "Ascent"
-description: "The desktop console my team at UT uses during rocket tests. I work on the operator interface, live telemetry, and camera feeds."
+description: "My teammates at UT Knoxville and I build Ascent for rocket tests. My work spans the operator interface, camera feeds, and the messaging system behind every window."
 order: 2
 tech: []
 ---
 
-When we run a rocket test at the University of Tennessee, Knoxville, I’m usually thinking about what the people looking at the screens can see.
+We build Ascent as a team at UT Knoxville’s Student Space Technology Association. It’s the desktop app we use to watch camera feeds, track measurements, and record our rocket tests.
 
-I work on Ascent with the Student Space Technology Association. It’s the desktop app that brings our camera feeds, measurements, and event log into one place.
+My contributions range from the stopwatch in the bottom left of this screenshot to the messaging system behind every window.
 
-<Shot id="ascent" caption="Ascent’s Data Feeds panel with four simulated signals." alt="A dashboard with two line charts and two gauges arranged in a grid." />
+<Shot id="ascent" caption="Two charts, a gauge, and a stopwatch tracking simulated data." alt="The full Ascent window with blue and purple charts, a three-color gauge, and a running stopwatch in a two-by-two grid." />
 
-## A graph or a gauge?
+## A stopwatch that watches the data
 
-A gauge makes it easy to read a value from across the room. A graph tells you what happened in the last few seconds. The same measurement can be useful both ways, so operators can arrange their own mix of feeds.
+I added a stopwatch to our Data Feeds view. You can start and stop it by hand, but the more interesting question is something like “How long did this signal spend above a certain value?”
 
-I worked on the way Ascent displays live measurements and handles long event logs. I also worked on camera quality settings and recording previews. We can keep an eye on a live stream over a limited connection and look back at the recording later.
+If the signal rises above that line three times, you’d have to catch all three intervals and add them up. I made the stopwatch do that for you. It can also start on one condition and stop on another.
 
-<Shot id="ascentCharts" caption="Two charts over the same 15 seconds of sample data." alt="Ascent displays blue and green traces next to each other." />
+## Making color useful
 
-## Behind the interface
+I pulled the color picker out of the feed editor so we could reuse it elsewhere. Here it’s setting the color of one range on a gauge.
 
-Ascent runs in Electron. One process manages the data and services, and each window has a renderer that draws its own view. A lot of my work has been on the code that connects them.
+<Shot id="ascentColors" caption="Choosing a color for one of three ranges on a gauge." alt="The Add Feed dialog over the full workspace with the Gauge tab selected and a palette of color swatches open." />
 
-I replaced our decorator-based messaging system with typed service methods. Now when I change the shape of a message in one process, TypeScript can point out the places in another process that still expect the old version.
+I redesigned the trigger tiles and the cards that group actions into sequences. Giving related items the same color makes them easier to find across the two halves of the screen. The names are still there if you can’t tell the colors apart.
 
-I also work on [GLASS Operator](/projects/glass-operator), where we can practice using simulated inputs and revisit recorded tests.
+<Shot id="ascentTriggers" caption="Matching colors connect each sequence to its trigger group." alt="Four color-coded sequence cards on the left match four labeled groups of tiles on the right." />
+
+## Rewriting how the windows talk
+
+The IPC rewrite was one of my biggest contributions to Ascent. Each Electron window runs its own interface, while the main process manages shared services. They talk to each other through inter-process communication (IPC).
+
+When I started working on IPC, changing a service meant keeping its implementation and the window’s idea of that service in sync by hand. I replaced our decorator-based setup with typed methods and events. Now TypeScript can infer the arguments and return type from the service itself and flag callers that need to change. The migration touched 85 files in our source tree.
+
+<Shot id="ascentCharts" caption="A live reading and a scrolling event log make very different demands on the same window." alt="A blue chart beside a list of timestamped sample events in the Ascent Data Feeds view." />
+
+There’s a timing problem here, too. Imagine opening a second window halfway through a test. It asks for the current state, then a newer update arrives before the answer comes back. If you apply both in arrival order, the screen jumps backward.
+
+I built a shared state cache in each window. It listens for changes before asking for the initial value and uses revision numbers to discard stale replies. Components watching the same value share one subscription. When the last one disappears, the listener goes away too.
+
+I also changed how we draw the number in the corner of the chart so every reading can update it without rerendering the React component. For the event log, I used TanStack Virtual to render only the rows in and around the visible area.
+
+## Cameras, live and recorded
+
+I moved our live camera feeds to WebRTC using go2rtc. I also made the lower-bandwidth stream the default. When you’re watching four angles at once, you can switch just the one you want to inspect to high quality.
+
+<Shot id="ascentCameras" caption="Four camera angles from our November 11 Big Liquid test." alt="Four test videos in Ascent’s camera grid with the quality menu open on the first feed." />
+
+After a test, we can open the recordings alongside the rest of the session files. I added support for previewing FLV recordings directly in Ascent. The player repackages the video for Chromium as you watch, so you don’t have to convert the whole file first.
+
+<Shot id="ascentFiles" caption="A side view of the same test, opened as an FLV recording in the file viewer." alt="A recording open in Ascent with the session’s sample file tree on the left and video controls below the frame." />
+
+I’ve also been building [GLASS Operator](/projects/glass-operator) so we can practice between tests.

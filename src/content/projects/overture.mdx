@@ -4,18 +4,28 @@ period: "Aug 2026"
 repo: "maxwiseman/overture"
 link: "https://maxw.news/"
 title: "Overture"
-description: "A news reader and publishing platform. I worked on the website, the editing tools, and an iOS app that also tracks upcoming launches."
+description: "I wanted a place to read good news. I worked on the publication, the iOS reader, and a calendar of rocket launches to look forward to."
 order: 4
 tech: ["react", "next"]
 ---
 
-Overture is a news reader I worked on from both sides of the publish button. I brought the editing tools into the same web app as the articles and built views for reading stories and tracking rocket launches on iOS.
+I can spend ten minutes reading the news and come away with a pretty good idea of everything that went wrong today. If you asked me what went right, I’d have a much harder time answering.
 
-## Handling uncertain launch schedules
+That bothered me enough to start working on Overture. I wanted a publication where I could read about something someone had finally figured out, built, or gotten off the ground.
 
-A countdown is easy to build when you know what you’re counting down to. Sometimes all the data says is “September.”
+## The kind of story I wanted to read
 
-That made for an interesting problem in the SwiftUI app. A month can fit in a date field if you pick the first day at midnight. Then someone opens the app and sees a very confident countdown to a time nobody ever announced.
+One of the examples I used while building the app was a story about a battery made from paper. That’s exactly the sort of headline I’d tap on. My next question would be “Wait, how does that work?”
+
+Sometimes I have time for the answer on my way to class. Sometimes I want to sit down later and read the whole thing. I wanted the same article to work for both of those moments.
+
+I worked on the publishing tools and the website together, then built a reader in SwiftUI. One of my favorite things about the iOS app is that you can pinch an article to change how much detail you’re reading. A story can have up to four versions, from a quick glance to the full piece.
+
+There’s a funny problem with making a story longer while someone’s halfway through it. All the text above them gets longer, too. I keep track of which section is in the middle of the screen and how far through it you are. When you change the length, the app tries to keep that part of the story in front of you.
+
+## Something to look forward to
+
+I also wanted to include good news that hadn’t happened yet. For me, a rocket launch is about as good an excuse as any to put a date on the calendar.
 
 <Screens>
   <Shot id="launches" caption="The next launch." alt="Overture’s iOS launch list with a featured mission, countdown, and upcoming flights." />
@@ -23,8 +33,10 @@ That made for an interesting problem in the SwiftUI app. A month can fit in a da
   <Shot id="starship" caption="A month, with no exact day." alt="The Starship flight detail shows only September 2026 in place of a countdown." />
 </Screens>
 
-I kept track of how specific each date was. A launch with a confirmed time could have a countdown. One with just a month kept its month, all the way from the data source to the screen.
+The dates turned out to be the interesting part. Sometimes there’s an exact time for a launch. Other times, all anyone knows is “September.”
 
-## The publishing side
+It’s tempting to store that as September 1 at midnight and call it a day. But now I’ve got a countdown on someone’s phone ticking away toward a time nobody ever announced.
 
-I also worked on the cache and search behavior for published stories. For the launch pages, I built a proxy that caches the data and saves map snapshots of launch sites so the app can reuse them.
+I made the app carry that uncertainty all the way through to the launch page. If there’s a time, you can watch the seconds tick down. If there’s only a month, you’ll see the month.
+
+That’s the feeling I wanted someone to leave Overture with. Maybe you opened it to kill a couple of minutes, and now there’s something in September you’re excited to watch.

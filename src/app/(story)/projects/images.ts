@@ -6,8 +6,20 @@ import canvasPlanner from "./images/canvasPlanner.webp";
 import canvasPlannerDark from "./images/canvasPlanner-dark.webp";
 import glass from "./images/glass.webp";
 import glassDark from "./images/glass-dark.webp";
+import glassRun from "./images/glassRun.webp";
+import glassRunDark from "./images/glassRun-dark.webp";
+import glassDashboard from "./images/glassDashboard.webp";
+import glassDashboardDark from "./images/glassDashboard-dark.webp";
 import ascent from "./images/ascent.webp";
 import ascentDark from "./images/ascent-dark.webp";
+import ascentColors from "./images/ascentColors.webp";
+import ascentColorsDark from "./images/ascentColors-dark.webp";
+import ascentTriggers from "./images/ascentTriggers.webp";
+import ascentTriggersDark from "./images/ascentTriggers-dark.webp";
+import ascentCameras from "./images/ascentCameras.webp";
+import ascentCamerasDark from "./images/ascentCameras-dark.webp";
+import ascentFiles from "./images/ascentFiles.webp";
+import ascentFilesDark from "./images/ascentFiles-dark.webp";
 import ascentCharts from "./images/ascentCharts.webp";
 import ascentChartsDark from "./images/ascentCharts-dark.webp";
 import quotes from "./images/quotes.webp";
@@ -60,7 +72,13 @@ export const images = {
   canvasModules: { light: canvasModules, dark: canvasModulesDark.src },
   canvasPlanner: { light: canvasPlanner, dark: canvasPlannerDark.src },
   glass: { light: glass, dark: glassDark.src },
+  glassRun: { light: glassRun, dark: glassRunDark.src },
+  glassDashboard: { light: glassDashboard, dark: glassDashboardDark.src },
   ascent: { light: ascent, dark: ascentDark.src },
+  ascentColors: { light: ascentColors, dark: ascentColorsDark.src },
+  ascentTriggers: { light: ascentTriggers, dark: ascentTriggersDark.src },
+  ascentCameras: { light: ascentCameras, dark: ascentCamerasDark.src },
+  ascentFiles: { light: ascentFiles, dark: ascentFilesDark.src },
   ascentCharts: { light: ascentCharts, dark: ascentChartsDark.src },
   quotes: { light: quotes, dark: quotesDark.src },
   science: { light: science, dark: scienceDark.src },

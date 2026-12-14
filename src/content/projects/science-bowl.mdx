@@ -4,23 +4,41 @@ period: "Dec 2024 – Dec 2025"
 repo: "maxwiseman/scibo-practice"
 link: "https://scibo.maxwiseman.io/"
 title: "Science Bowl Practice"
-description: "I turned stacks of practice PDFs into a quiz game so my Science Bowl teammates and I could race to answer questions."
+description: "I extracted 10,954 questions from 241 Science Bowl PDFs and built a multiplayer game so my teammates and I could practice together."
 order: 6
 tech: ["react", "next"]
 ---
 
-My Science Bowl teammates and I had plenty of questions to practice with. They were scattered across a stack of PDFs, and the answer was often right there on the page.
+There’s a problem with trying to quiz yourself out of a Science Bowl packet. The answer is usually about half an inch below the question.
 
-I wanted to turn those packets into something we could play together.
+The U.S. Department of Energy publishes a huge collection of practice packets. I wanted to be able to sit down with my teammates, pick how many questions to play, and have the computer take care of asking the questions, keeping time, and scoring our answers.
+
+I ended up extracting **10,954 questions from 241 PDFs**. Getting them out of the PDFs was easily the most tedious part of the project.
 
 <Shot id="science" caption="A sample physics toss-up in the practice app." alt="A multiple-choice Science Bowl question with the four answer keys W, X, Y, and Z." />
 
-## From PDFs to structured questions
+## What happened to all the spaces?
 
-I used AI to extract questions from the packets in batches. I kept the subject, question type, choices, answer, and associated bonus together. That let the app show four choices for a multiple-choice toss-up and leave them off for short answer.
+I still have an early export where the very first biology question contains the words “theobservable” and “set ofgenes.” If you open the PDF, it’s pretty obvious where the spaces go. When you pull out the individual chunks of text and join them together, you lose some of the spacing that made the page readable.
 
-## Multiplayer practice
+My first parser was a collection of regular expressions. I stripped out page numbers and round headers, split the text at each toss-up and bonus, then tried to pick out the question, subject, and answer. I even had separate patterns for different ways of writing the name of the competition.
 
-In an earlier version I used WebSockets to put everyone in the same game. We could race to answer the same question, which was a lot closer to the part of Science Bowl I wanted to practice.
+Multiple choice made things especially fun. Science Bowl uses W, X, Y, and Z for its choices. I needed to know where the question ended, where each of the four options started, and which one the answer key referred to. A short-answer question in the same packet might just have a single word at the bottom.
 
-The practice app linked above is a later version built around the question bank.
+## Keeping a way back to the PDF
+
+I kept the cleanup and splitting code, then used OpenAI’s Batch API to turn the pieces into structured questions. I gave the model a format for each question type so I could store all four choices and mark the correct one, or keep a written answer for a short-answer question.
+
+One small decision saved me a lot of digging. I put the source URL and page number into the ID of each batch request. When I got the results back, I could link a question straight to the page it came from. If an answer looked strange, I knew exactly where to check it.
+
+## When is everyone done?
+
+In the multiplayer version, I used WebSockets to put everyone in the same room. The host could set different time limits and point values for toss-ups and bonuses. The server sent out each question and kept track of everyone’s answers.
+
+Say three people have already submitted and the fourth types the right answer with a spelling mistake. Everyone’s done typing. Can I show the scores yet?
+
+For a multiple-choice question, I can check a letter immediately. For a written answer, I checked the text first and sent the harder calls to a model that could give someone credit for a misspelling. That could take another second or two.
+
+I gave each answer a “grading” state. The server waited until everyone had responded and all the grades were in before it updated the scores and showed the correct answer. That way the last person’s point could still count.
+
+The [multiplayer game](https://github.com/maxwiseman/scibo-practice/tree/d40e9087ef1e8aff6c51a55361ba289d0659f618/apps/multiplayer-server) was an earlier version of the project. The preview above opens the newer solo practice app, where I can finally read a question without accidentally seeing the answer.

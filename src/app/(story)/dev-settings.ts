@@ -58,6 +58,7 @@ export function readWave() {
 
 export const imageDefaults = {
   pitch: 5,
+  minimum: 20,
   ink: 100,
   contrast: 100,
   reveal: 740,
@@ -66,6 +67,7 @@ export const imageDefaults = {
 export type ImageSettings = typeof imageDefaults;
 export const imageControls = [
   ["pitch", "Image block size", 3, 16, 0.5, " px"],
+  ["minimum", "Minimum square", 0, 50, 1, "%"],
   ["ink", "Square size", 50, 140, 5, "%"],
   ["contrast", "Contrast", 40, 180, 5, "%"],
   ["reveal", "Reveal time", 200, 1500, 10, " ms"],

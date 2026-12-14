@@ -2,19 +2,31 @@
 featured: true
 period: "Fall 2025"
 title: "Driving Simulator"
-description: "I wrote driving scenarios for a reaction-time research project at the UT Dementia Clinic, starting with a simulator that had almost no documentation."
+description: "I wrote driving scenarios for a reaction-time study at the UT Dementia Clinic. First I had to figure out how to program a Virage simulator with no documentation."
 order: 5
 tech: []
 ---
 
-When I volunteered with the UT Dementia Clinic, the researchers had a driving simulator and a question about reaction time. My job was to give them driving scenarios they could use to study it.
+When I volunteered at the UT Dementia Clinic, my job was to write driving scenarios for a study on reaction time. The researchers had a simulator, they knew what they wanted to study, and I had a very old piece of software to figure out.
 
-## The challenge
+I expected to spend most of my time writing the scenarios. I ended up spending a lot of it figuring out how anybody had written the ones that were already there.
 
-The clinic had an older Virage simulator. There was very little documentation for the software, so even figuring out how to describe a new scenario took some digging.
+## Starting with a working drive
 
-I started with what was already running. I worked through the simulator’s libraries and used a decompiler to see how the program read its configuration. I also used AI tools to help me interpret sections of unfamiliar code.
+The clinic had a Virage driving simulator. It used an older programming language I can’t even remember the name of now, and I had no documentation for the libraries that actually made things happen in the simulator.
 
-## Writing scenarios
+The best reference I had was a drive I could already run. I could see what happened from the driver’s seat, then go back to the software and try to connect what I’d seen to the code that described it.
 
-Once I understood how the simulator put a scenario together, I could write new ones for the researchers. That was my part of the study. The clinic’s team designed the research and handled the clinical work.
+The frustrating part of learning from a working example is that everything in it looks equally important. If a setting shows up in every drive, is that because the simulator needs it, or because the last person to write a scenario started by copying the previous one?
+
+## An unexpected detour
+
+At one point I needed administrator access to the simulator software. I used AI to help me decompile one of the binaries and understand what I was looking at. The administrator password was hardcoded in the program.
+
+When I signed up to volunteer at a dementia clinic, I certainly didn’t expect to spend part of my time there reading decompiled code.
+
+## Back in the driver’s seat
+
+Think about the difference between “the driver braked three seconds into the drive” and “the driver braked three seconds after something happened.” For the researchers’ question, the second clock is the interesting one. The scenario is what gives that clock a starting point.
+
+Once I understood enough of the libraries, I wrote new scenarios for the clinic’s team to use in their research. They designed the study and handled the clinical work. My part was getting their ideas to run on the simulator they already had.
