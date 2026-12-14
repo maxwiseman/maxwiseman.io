@@ -36,3 +36,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# Private application résumé
+/Max-Wiseman-Anduril-2027-Resume.pdf
