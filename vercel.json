@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
-      "src": "^/(?:resume|projects(?:/[a-z0-9-]+)?)?$",
+      "src": "^/(?:experience|resume|projects(?:/[a-z0-9-]+)?)?$",
       "continue": true,
       "transforms": [
         {

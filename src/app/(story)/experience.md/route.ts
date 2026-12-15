@@ -5,6 +5,7 @@ import {
   projectSummary,
   skills,
 } from "../markdown";
+import { stack } from "../experience/stack";
 import { projects } from "../projects/data";
 import cv from "../resume/content.json";
 
@@ -22,9 +23,19 @@ export function GET() {
         link("All projects", "/projects.md"),
       experience,
       skills,
+      "## Tech stack",
+      stack
+        .map(
+          ({ label, tools }) =>
+            "- **" +
+            label +
+            "** · " +
+            tools.map((tool) => tool.title).join(", "),
+        )
+        .join("\n"),
       "## Selected work",
       ...projects.filter((p) => p.featured).map(projectSummary),
     ].join("\n\n"),
-    "/",
+    "/experience",
   );
 }

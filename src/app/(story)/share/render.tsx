@@ -8,6 +8,7 @@ import { models, type ProjectSlug } from "../projects/models";
 import { cardSize } from "../search";
 import { monogram } from "../mark";
 import { paper } from "./resume";
+import { layers } from "../experience/layers";
 
 const ink = "#141414";
 const regular = readFile(
@@ -58,6 +59,11 @@ const main = {
     title: "Projects",
     caption: "From browser games to rocket test software",
     model: towerScene,
+  },
+  experience: {
+    title: "Experience",
+    caption: "My work, tools, and technologies",
+    model: layers,
   },
   resume: {
     title: "Résumé",
@@ -119,7 +125,11 @@ export async function renderCard(
   slug: keyof typeof main | ProjectSlug,
   projectTitle?: string,
 ) {
-  const isMain = slug === "home" || slug === "projects" || slug === "resume";
+  const isMain =
+    slug === "experience" ||
+    slug === "home" ||
+    slug === "projects" ||
+    slug === "resume";
   const { title, caption, model } = isMain
     ? main[slug]
     : { title: projectTitle!, caption: captions[slug], model: models[slug] };

@@ -58,6 +58,7 @@ export function Header({ home }: { home?: () => void }) {
       </Link>
       <nav aria-label="Main">
         <Link href="/projects">Projects</Link>
+        <Link href="/experience">Experience</Link>
         <Link href="/resume" prefetch={false}>
           Résumé
         </Link>

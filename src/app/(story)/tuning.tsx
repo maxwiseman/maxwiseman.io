@@ -69,7 +69,7 @@ function SliderTrack() {
   );
 }
 
-const pending: string[] = [];
+const pending: string[] = ["Automatic AI token updates"];
 const projects = [
   "20 other projects with 3D models",
   "11 verified public previews",
@@ -103,7 +103,7 @@ const projects = [
 const navigation = [
   "Résumé and one-page PDF",
   "Linked projects and two-column skills",
-  "30 individual share cards",
+  "31 individual share cards",
   "Search metadata and sitemap",
   "Markdown résumé and project articles",
   "Experience summary and llms.txt",
@@ -151,6 +151,14 @@ function Checklist({ story }: { story?: StorySession }) {
   return (
     <div className={s.checklist}>
       <FeatureGroup title="In progress" items={pending} waiting />
+      <FeatureGroup
+        title="In preview · Experience"
+        items={[
+          "Technology grid",
+          "Activity · 50% GitHub / 50% ChatGPT token history",
+          "Inspect daily counts with hover, touch, or arrow keys",
+        ]}
+      />
       <FeatureGroup title="In preview · Navigation" items={navigation} />
       <FeatureGroup title="In preview · Projects" items={projects} />
       <FeatureGroup title="In preview · Home" items={features} />

@@ -37,6 +37,14 @@ export const projectsPage = {
     "Explore Max Wiseman’s software projects, from Canvas V5 and Overture to rocket test software at UT Knoxville. See screenshots, source code and working demos.",
   alt: "Max Wiseman’s projects, illustrated by a computer tower made of small squares.",
 };
+export const experiencePage = {
+  path: "/experience",
+  card: "experience",
+  title: "Experience — Max Wiseman",
+  description:
+    "My work at Aminara Technologies and UT Knoxville, the tools I use, and my experience building web, desktop, and simulation software.",
+  alt: "Three stacked layers rendered in a square lattice beside Max Wiseman’s experience.",
+};
 export const resumePage = {
   path: "/resume",
   card: "resume",

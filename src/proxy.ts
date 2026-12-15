@@ -2,7 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { markdownPath } from "./markdown-path";
 
 export const config = {
-  matcher: ["/", "/resume", "/projects", "/projects/:slug([a-z0-9-]+)"],
+  matcher: [
+    "/",
+    "/experience",
+    "/resume",
+    "/projects",
+    "/projects/:slug([a-z0-9-]+)",
+  ],
 };
 
 // Only an explicit Markdown preference opts in. HTML uses the most

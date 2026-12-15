@@ -275,13 +275,23 @@
     text-underline-offset: 3px;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .trigger {
-    left: calc(var(--margin) + 76px);
+    left: calc(var(--margin) + 69px);
+    padding: 0;
+    width: 30px;
+    justify-content: center;
   }
   .trigger span {
     display: none;
   }
+}
+@media (max-width: 355px) {
+  .trigger {
+    left: calc(var(--margin) + 53px);
+  }
+}
+@media (max-width: 720px) {
   .panel {
     left: 8px;
     top: 8px;
