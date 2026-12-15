@@ -15,10 +15,8 @@ const tokenCounts: Record<string, number> = tokenSnapshot;
 const tokensThrough = Object.keys(tokenCounts).sort().at(-1)!;
 
 export default async function Experience() {
-  const github = await getContributions().catch(() => {
-    console.warn(
-      "GitHub calendar unavailable. Check GitHub access and GITHUB_CONTRIBUTIONS_TOKEN.",
-    );
+  const github = await getContributions().catch((error) => {
+    console.warn("Public GitHub calendar unavailable.", error);
     return null;
   });
   const days = github?.map((day) => ({
