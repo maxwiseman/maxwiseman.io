@@ -28,6 +28,7 @@ const captions: Record<ProjectSlug, string> = {
   "driving-simulator": "Reaction-time research at the UT Dementia Clinic",
   "science-bowl": "Practice questions for my quiz team",
   "quotes-v2": "Find a TV clip from a line of dialogue",
+  "agent-canvas": "One Rust canvas for desktop, web, and an iOS prototype",
   "bl-minigame": "An arcade game about our team’s rocket",
   "multimodal-project": "An interactive essay on AI and human freedom",
   shortlist: "Seven companies and the problems they’re solving",
