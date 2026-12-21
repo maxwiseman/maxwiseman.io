@@ -8,8 +8,24 @@ order: 100
 tech: ["Rust", "WebAssembly", "React", "SwiftUI"]
 ---
 
-I started Agent Canvas wondering whether I could build the editor once without making every version of the app feel the same.
+If I’m working on a festival poster and I want to see how the same graphic looks on a hoodie, I’d like to stay in the same project. I built Agent Canvas so the artwork, the brand guide, and the agents that help edit it all live together. I can pin a comment to the part I’m talking about, and the pin follows it when I move it.
 
-The Rust canvas handles drawing, zooming, and moving layers. On the web, it runs in WebAssembly with React controls around it. The macOS app uses Rune, and the iOS prototype embeds the same editor behind SwiftUI controls.
+<Shot id="agentCampaign" caption="The Forma Festival project that opens in the web demo." alt="The editor shows a cream poster, a blue social post, and an orange festival pass side by side." />
 
-The web demo opens a sample festival campaign. Try moving a layer, undoing the change, or downloading the project as a `.canvas` file.
+## What happens when I drag a layer
+
+In the [web demo](https://agent-canvas.maxw.app/demo), select Orbit under Poster and press Shift+2 to zoom in. Drag the shape a little, then undo. One undo takes the shape all the way back to where it started.
+
+<Shot id="agentOrbit" caption="Zoomed in on Orbit, with its position and linked Ultramarine fill in the inspector." alt="A blue spiral fills the canvas inside a selection box with resize handles. Orbit is selected in the layer list." />
+
+I kept the whole drag in Rust. When I let go, the editor puts the finished move in the same undo history as an edit I make by typing a new X or Y position into the inspector. The Mac app, web app, and iOS prototype share that gesture code. On the web, the Rune editor runs in WebAssembly with React controls around it. On the Mac I use Rune for the controls too. On iOS I use SwiftUI.
+
+## A canvas full of products
+
+Switch to Apparel and you’ll see the spiral again. I can check how the artwork looks over the folds of a shirt, then export just the flat design.
+
+<Shot id="agentApparel" caption="The same campaign on a T-shirt and a hoodie." alt="A cream T-shirt with a blue spiral and a blue hoodie with a cream spiral appear on the Apparel page." />
+
+I wanted to be able to pull two slides next to each other to compare them without accidentally making slide twelve the second slide in my talk. So a deck keeps its own reading order. I can move slides anywhere on the canvas and use the navigator when I actually want to change the order of the presentation.
+
+The demo keeps your changes in the current tab. Download a `.canvas` file if you want to keep a copy.

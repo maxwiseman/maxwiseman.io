@@ -1,3 +1,6 @@
+import agentCampaign from "./images/agent-overview.webp";
+import agentOrbit from "./images/agent-detail.webp";
+import agentApparel from "./images/agent-apparel.webp";
 import canvasHome from "./images/canvasHome.webp";
 import canvasHomeDark from "./images/canvasHome-dark.webp";
 import canvasModules from "./images/canvasModules.webp";
@@ -68,6 +71,9 @@ import library from "./images/library.webp";
 import games from "./images/games.webp";
 
 export const images = {
+  agentCampaign: { light: agentCampaign, dark: undefined },
+  agentOrbit: { light: agentOrbit, dark: undefined },
+  agentApparel: { light: agentApparel, dark: undefined },
   canvasHome: { light: canvasHome, dark: canvasHomeDark.src },
   canvasModules: { light: canvasModules, dark: canvasModulesDark.src },
   canvasPlanner: { light: canvasPlanner, dark: canvasPlannerDark.src },
