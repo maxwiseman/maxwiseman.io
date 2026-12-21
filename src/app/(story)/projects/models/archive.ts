@@ -6,6 +6,15 @@ import { gear, football } from "./workshop";
 import { gift, cap, shirt, cards } from "./study";
 
 export const archiveModels = {
+  "agent-canvas": {
+    build: controls,
+    yaw: 0.42,
+    pitch: 0.31,
+    x: 500,
+    y: 499,
+    scale: 1.214,
+    subject: "Three sliding controls",
+  },
   "bl-minigame": {
     build: arcade,
     yaw: -0.48,
