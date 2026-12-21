@@ -1,3 +1,4 @@
+import { agentCanvas } from "./agent-canvas";
 import { arcade, controls, gridGame } from "./arcade";
 import { door, files, robot } from "./idea";
 import { frog, branch, conversation, gavel } from "./objects";
@@ -7,13 +8,13 @@ import { gift, cap, shirt, cards } from "./study";
 
 export const archiveModels = {
   "agent-canvas": {
-    build: controls,
-    yaw: 0.42,
-    pitch: 0.31,
+    build: agentCanvas,
+    yaw: 0.52,
+    pitch: 0.42,
     x: 500,
-    y: 499,
-    scale: 1.214,
-    subject: "Three sliding controls",
+    y: 481,
+    scale: 1.03,
+    subject: "A pointer editing a curve on three stacked artboards",
   },
   "bl-minigame": {
     build: arcade,
