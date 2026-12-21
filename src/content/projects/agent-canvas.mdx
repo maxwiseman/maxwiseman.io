@@ -1,0 +1,14 @@
+---
+title: "Agent Canvas"
+description: "A design editor that shares one Rust canvas across desktop, web, and an iOS prototype."
+period: "Dec 2026"
+link: "https://agent-canvas.maxw.app/demo"
+order: 100
+tech: ["Rust", "WebAssembly", "React", "SwiftUI"]
+---
+
+I started Agent Canvas wondering whether I could build the editor once without making every version of the app feel the same.
+
+The Rust canvas handles drawing, zooming, and moving layers. On the web, it runs in WebAssembly with React controls around it. The macOS app uses Rune, and the iOS prototype embeds the same editor behind SwiftUI controls.
+
+The web demo opens a sample festival campaign. Try moving a layer, undoing the change, or downloading the project as a `.canvas` file.
