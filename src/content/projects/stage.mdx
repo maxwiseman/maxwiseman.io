@@ -1,0 +1,45 @@
+---
+title: "Stage"
+description: "I built a presentation engine that lets me run a physics experiment on a slide and change it halfway through a talk."
+period: "Dec 2026"
+repo: "maxwiseman/stage"
+link: "https://github.com/maxwiseman/stage/blob/main/docs/media/live-slide.mp4"
+order: 98
+tech: ["Blood", "WebAssembly", "wgpu"]
+---
+
+There’s a rubber duck on the roof of a pickup truck. What happens to the duck when I hit the brakes?
+
+I learn a lot more when I have to commit to an answer before I see what happens. And usually, as soon as I see it, I have another question. What if the truck turns instead? What if I put a rubber mat under the duck?
+
+I made Stage so I could ask the room for a prediction, hit **Brake**, and still have somewhere to go with the second question.
+
+## One turn, two cameras
+
+My favorite slide in the inertia deck shows the same left turn twice. If you’re riding along, the duck slides off to the right. From above, you can see the duck keep going straight as the truck turns out from under it.
+
+<Shot id="stageTurn" caption="Drag the time slider and both views rewind together. You can also put sides on the truck." alt="Two views of a yellow duck leaving a red pickup. A dotted path in the overhead view shows the duck continuing straight." />
+
+Both cameras are looking at one simulation. I keep track of the duck’s motion relative to the ground and work out where it is relative to the truck. You can stop at the exact moment the two paths split and look back and forth.
+
+## Writing a deck like a game
+
+A Stage deck is a program written in [Blood](https://github.com/anomalyco/blood). Every frame, Stage hands it the latest input and its current state. The deck decides what to draw. Which slide you’re on is just one piece of that state.
+
+<Shot id="stageWheel" caption="Change the time it takes the Ferris wheel to make one trip around and watch the speed change." alt="A Ferris wheel beside a lap timer, the formula for speed, and a slider set to six seconds per revolution." />
+
+That same approach works for algebra. In the calculus deck, I can drag a slider backward to the step where two terms canceled. If someone asks where the squares went, I can bring them back without starting the whole explanation over.
+
+<Shot id="stageMath" caption="Partway through finding the derivative of t squared. The matching terms are still on screen." alt="A four-step derivation with the two squared terms crossed out in the expanded numerator." />
+
+## A question I didn’t plan for
+
+The part I wanted to figure out next was how to add a slide while I’m still presenting. A teacher has enough to prepare without guessing every variation someone might ask for.
+
+Stage lets an agent suggest an experiment. In the presenter window I can see the proposed slide, where it would go, and what’s already coming up. I can cancel it or press Return to accept it. For the rubber mat example, I advance once and run the stop again with more friction.
+
+<Shot id="stagePresenter" caption="My view of the braking experiment. The suggestion at bottom right is visible to the presenter." alt="Presenter window with a Brake button on the current slide, notes, the next slide, and an optional friction experiment with Accept and Cancel controls." />
+
+The [recorded demo](https://github.com/maxwiseman/stage/blob/main/docs/media/live-slide.mp4) uses a scripted agent. What I’d love to do is have a realtime model hear a question through the microphone and offer an experiment while I’m answering it. I’ve built the part where Stage previews and inserts the slide. The listening part is still an idea.
+
+That left me with another question. How much work does it take a teacher to get to that first experiment? That’s where I started with [Chalk](/projects/chalk).

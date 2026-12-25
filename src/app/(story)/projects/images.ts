@@ -1,3 +1,11 @@
+import stageTurn from "./images/stage-inertia.webp";
+import stageWheel from "./images/stage-circular.webp";
+import stageMath from "./images/stage-calculus.webp";
+import stagePresenter from "./images/stage-presenter.webp";
+import chalkPlan from "./images/chalk-lesson-plan.jpg";
+import chalkStage from "./images/chalk-stage.jpg";
+import chalkWorksheet from "./images/chalk-worksheet.jpg";
+import chalkStudent from "./images/chalk-student-preview.jpg";
 import agentCampaign from "./images/agent-overview.webp";
 import agentOrbit from "./images/agent-detail.webp";
 import agentApparel from "./images/agent-apparel.webp";
@@ -71,6 +79,14 @@ import library from "./images/library.webp";
 import games from "./images/games.webp";
 
 export const images = {
+  stageTurn: { light: stageTurn, dark: undefined },
+  stageWheel: { light: stageWheel, dark: undefined },
+  stageMath: { light: stageMath, dark: undefined },
+  stagePresenter: { light: stagePresenter, dark: undefined },
+  chalkPlan: { light: chalkPlan, dark: undefined },
+  chalkStage: { light: chalkStage, dark: undefined },
+  chalkWorksheet: { light: chalkWorksheet, dark: undefined },
+  chalkStudent: { light: chalkStudent, dark: undefined },
   agentCampaign: { light: agentCampaign, dark: undefined },
   agentOrbit: { light: agentOrbit, dark: undefined },
   agentApparel: { light: agentApparel, dark: undefined },

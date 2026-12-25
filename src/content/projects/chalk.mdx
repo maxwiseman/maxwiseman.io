@@ -1,0 +1,37 @@
+---
+title: "Chalk"
+description: "A lesson planner that drafts an interactive presentation, a worksheet, and a student recap for a teacher to review together."
+period: "Dec 2026"
+repo: "maxwiseman/chalk"
+link: "https://chalk.maxw.app/example"
+order: 99
+tech: ["TypeScript", "React", "Stage", "PostgreSQL"]
+---
+
+I built [Stage](/projects/stage) because I wanted to play with the experiments in a presentation. Then I thought about what I was asking a teacher to do. Write a program for tomorrow’s class, figure out when to pause for questions, make a worksheet that matches it, and do it all again for the next class.
+
+Chalk is my attempt to take some of that prep off a teacher’s plate. Pick a class, give it a syllabus or a few standards, and describe what you want to teach. An AI agent drafts a lesson for each day you ask for. The teacher can edit the plan, ask for revisions, and check the materials together.
+
+## Which ball lands first?
+
+The [free-fall example](https://chalk.maxw.app/example) starts with a prediction. I have two balls the same size. One weighs five times as much as the other. If I let go of both at the same height and take air resistance out of the picture, which one hits the ground first?
+
+<Shot id="chalkPlan" caption="A 30-minute fifth-grade lesson. The links in each step open the slide or worksheet question it refers to." alt="A four-step lesson plan with a learning goal, timing, materials, and prompts for the teacher." />
+
+Open **One drop, two masses** and press **Drop both**. The most interesting part to me is halfway down. It’s easy to miss a difference at the instant two objects hit the floor. In slow motion you can compare their positions the whole way down.
+
+<Shot id="chalkStage" caption="The Stage deck runs right inside the lesson. Reset the drop to try it again." alt="An orange one-kilogram ball and a blue five-kilogram ball hang at equal heights above a platform beside a Drop both button." />
+
+The second question on the worksheet asks for that comparison. The next one asks why a flat sheet of paper might fall more slowly than a book in the classroom. Now there’s a reason to talk about what we left out of the simulation.
+
+<Shot id="chalkWorksheet" caption="The teacher can check the worked answers here or print a blank copy for the class." alt="Free-fall worksheet with four questions, writing spaces, and controls for the answer key, Word, and printing." />
+
+## What I’d see as a student
+
+I wanted a teacher to be able to keep working on a lesson after handing it out. Approving a plan and publishing it are separate decisions. When the teacher publishes, Chalk copies the student materials into a snapshot. For each worksheet question, it copies the prompt and leaves the private answer behind. Editing tomorrow’s draft won’t change the copy a student is studying tonight.
+
+<Shot id="chalkStudent" caption="The student preview includes a recap and the deck to replay. The tutor is offline in this public example." alt="Student view of the physical science lesson with a short recap and the opening prediction slide." />
+
+In a signed-in class, a student can ask for a hint. The tutor gets the lesson and a few earlier objectives from that class. A student can also ask for more practice through a check-in. The teacher sees a count and can use it to plan a review without reading anyone’s tutoring conversation.
+
+That’s the part I’m most interested in exploring. If I get stuck on the homework, I’d like to be able to ask, “Remember those two balls we dropped in class?” and pick up the explanation right there.

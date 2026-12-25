@@ -1,3 +1,4 @@
+import { stage, chalk } from "./lessons";
 import { agentCanvas } from "./agent-canvas";
 import { arcade, controls, gridGame } from "./arcade";
 import { door, files, robot } from "./idea";
@@ -7,6 +8,24 @@ import { gear, football } from "./workshop";
 import { gift, cap, shirt, cards } from "./study";
 
 export const archiveModels = {
+  stage: {
+    build: stage,
+    yaw: -0.38,
+    pitch: 0.18,
+    x: 500,
+    y: 476,
+    scale: 1.08,
+    subject: "A Ferris wheel and a slider on a tripod projection screen",
+  },
+  chalk: {
+    build: chalk,
+    yaw: 0.23,
+    pitch: 0.45,
+    x: 474,
+    y: 457,
+    scale: 1.06,
+    subject: "An open lesson planner with a free-fall diagram and a pencil",
+  },
   "agent-canvas": {
     build: agentCanvas,
     yaw: 0.52,
