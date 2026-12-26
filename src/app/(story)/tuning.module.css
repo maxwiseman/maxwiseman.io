@@ -201,6 +201,26 @@
   background: currentColor;
   background-clip: content-box;
 }
+.holidays {
+  margin: 0;
+  padding: 0 0 10px;
+  min-width: 0;
+}
+.holidays legend {
+  width: 100%;
+  padding-inline: 0;
+}
+.choice {
+  min-height: 28px;
+}
+.choice small {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+}
+.test:disabled {
+  opacity: 0.4;
+}
 .footer {
   justify-content: space-between;
   border-top: 1px solid;
@@ -333,7 +353,7 @@
   width: 100%;
   height: 42px;
 }
-.test:hover {
+.test:not(:disabled):hover {
   color: var(--paper);
   background: var(--ink);
 }

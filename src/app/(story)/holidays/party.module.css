@@ -1,0 +1,91 @@
+/* One layer of squares over every page. Difference blending keeps them
+   legible on plain paper, on a model, and in both color themes. */
+.weather {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+:global(html[data-catch]):has(.weather) {
+  cursor: pointer;
+}
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  z-index: 10;
+  pointer-events: none;
+}
+/* Eggs sit in the outer margin, where there are never any words. */
+.nest {
+  --egg: min(36px, max(var(--margin) * 0.34, min(21px, var(--margin) - 3px)));
+  position: absolute;
+  width: max(44px, var(--egg));
+  height: max(48px, calc(var(--egg) * 1.3));
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.nest svg {
+  width: var(--egg);
+  height: auto;
+}
+.nest[data-side="left"] {
+  left: calc(var(--margin) / 2);
+  transform: translateX(-50%);
+}
+.nest[data-side="right"] {
+  right: calc(var(--margin) / 2);
+  transform: translateX(50%);
+}
+:global(html:not(.dark)) .night {
+  display: none;
+}
+.count {
+  position: absolute;
+  padding: 3px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.count[data-side="left"] {
+  left: 8px;
+}
+.count[data-side="right"] {
+  right: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nest:hover svg {
+    animation: wobble 420ms steps(5) infinite alternate;
+  }
+  .count {
+    animation: rise 320ms ease-out;
+  }
+}
+@keyframes wobble {
+  from {
+    transform: translateX(-2px);
+  }
+  to {
+    transform: translateX(2px);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@media print {
+  .weather,
+  .field {
+    display: none;
+  }
+}

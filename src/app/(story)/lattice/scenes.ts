@@ -5,12 +5,17 @@ import { laptop } from "./laptop";
 import { chip } from "./chip";
 import { tower } from "./tower";
 import type { Camera, Mesh } from "./mesh";
+import type { Toy } from "./toy";
 
-type Scene = Camera & {
+export type Scene = Camera & {
   build: () => Mesh;
   rig: number;
   duration: number;
   maxRotation?: number;
+  // A model that moves its own vertices and answers the pointer. `build`
+  // gives the same model at rest.
+  toy?: () => Toy;
+  spins?: boolean;
 };
 
 export const laptopScene = {

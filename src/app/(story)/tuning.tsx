@@ -11,6 +11,7 @@ import {
 } from "react";
 import { defaults, type Settings } from "./lattice/settings";
 import type { StorySession } from "./debug-host";
+import { HolidayControls, useHolidayChoice } from "./holidays/controls";
 import { PageWave } from "./page-wipe";
 import s from "./tuning.module.css";
 
@@ -48,7 +49,7 @@ const features = [
   "Skills and project links on slide two",
   "Mobile layout and reduced motion",
 ];
-const tabs = ["Controls", "Checklist"] as const;
+const tabs = ["Controls", "Holidays", "Checklist"] as const;
 
 type Point = { x: number; y: number };
 function SliderTrack() {
@@ -123,6 +124,24 @@ const navigation = [
   "Adjust and preview the wipe",
   "Both pages visible during the wipe",
 ];
+const festive = [
+  "Eight holidays on the visitor’s own clock",
+  "A moving 3D model opens the story on each one",
+  "Drag to spin, click for a trick",
+  "Or a hat on the portrait instead",
+  "Squares keep clear of the words",
+  "Rocket launch sets off a surprise",
+  "Christmas · snow to plow and a sleigh",
+  "New Year’s · fireworks and a midnight countdown",
+  "Valentine’s Day · hearts to catch",
+  "St. Patrick’s Day · one four-leaf clover",
+  "Easter · six hidden eggs and a rabbit",
+  "Independence Day · fireworks and a finale",
+  "Halloween · bats asleep in the header",
+  "Thanksgiving · a turkey that runs away",
+  "Still models and eggs only with reduced motion",
+  "Preview any holiday from this panel",
+];
 function FeatureGroup({
   items,
   title,
@@ -159,6 +178,7 @@ function Checklist({ story }: { story?: StorySession }) {
           "Inspect daily counts with hover, touch, or arrow keys",
         ]}
       />
+      <FeatureGroup title="In preview · Holidays" items={festive} />
       <FeatureGroup title="In preview · Navigation" items={navigation} />
       <FeatureGroup title="In preview · Projects" items={projects} />
       <FeatureGroup title="In preview · Home" items={features} />
@@ -233,6 +253,7 @@ export default function TuningPanel({
   const controller = story?.controller;
   const [wave, setWave] = useState(readWave);
   const [images, setImages] = useState(readImages);
+  const [holiday, setHoliday] = useHolidayChoice();
   useEffect(() => {
     try {
       const changed = Object.entries(images).filter(
@@ -285,7 +306,8 @@ export default function TuningPanel({
   const open = requested ?? savedOpen;
   const [tab, setTab] = useState(() => {
     try {
-      return Number(sessionStorage.getItem("lattice.tab") === "1");
+      const saved = Number(sessionStorage.getItem("lattice.tab"));
+      return tabs[saved] ? saved : 0;
     } catch {
       return 0;
     }
@@ -516,7 +538,13 @@ export default function TuningPanel({
             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
               return;
             e.preventDefault();
-            const target = e.key === "Home" ? 0 : e.key === "End" ? 1 : 1 - tab;
+            const step = e.key === "ArrowRight" ? 1 : tabs.length - 1;
+            const target =
+              e.key === "Home"
+                ? 0
+                : e.key === "End"
+                  ? tabs.length - 1
+                  : (tab + step) % tabs.length;
             setTab(target);
             e.currentTarget.querySelectorAll("button")[target]?.focus();
           }}
@@ -672,6 +700,15 @@ export default function TuningPanel({
           id="pane-1"
           aria-labelledby="tab-1"
           hidden={tab !== 1}
+        >
+          <HolidayControls choice={holiday} setChoice={setHoliday} />
+        </div>
+        <div
+          className={s.body}
+          role="tabpanel"
+          id="pane-2"
+          aria-labelledby="tab-2"
+          hidden={tab !== 2}
         >
           <Checklist story={story} />
         </div>

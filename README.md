@@ -54,6 +54,39 @@ them until the visitor runs `mw.debug()` in the console. Drag or resize the pane
 use Controls to preview the wipe, and use Checklist to review the current features.
 Reduced motion skips the wipe and the model animations.
 
+## Holidays
+
+Eight holidays take over the site on the visitor’s own clock. Their dates are in
+`src/app/(story)/holidays/calendar.ts`, and `today.ts` checks them again at
+midnight. On any other day the browser never downloads the models or effects.
+
+A moving model opens the story in place of the portrait. It follows the pointer,
+spins when dragged, and does a trick when clicked.
+
+| Holiday | Dates | Model | Around the page |
+| --- | --- | --- | --- |
+| Valentine’s Day | Feb 12–14 | A love letter that opens | Hearts to catch or draw |
+| St. Patrick’s Day | Mar 16–17 | A pot of gold and a rainbow to strum | One clover with four leaves |
+| Easter | Good Friday to Monday | An egg with someone inside | Six hidden eggs, one in dark mode |
+| Independence Day | Jul 2–4 | The Liberty Bell | Shells to launch |
+| Halloween | Oct 25–31 | A ghost that vanishes on the third click | Bats asleep at the top |
+| Thanksgiving | Wednesday to Sunday | A turkey that shows off | Leaves and a turkey to catch |
+| Christmas | Dec 18–26 | A sleigh that flies a loop | Snow to plow or throw |
+| New Year’s | Dec 31–Jan 1 | A crystal ball that drops | A countdown for the last ten seconds |
+
+Each one also has a surprise that follows the rocket launch in the last chapter.
+Open the debug panel and choose Holidays to preview any of them, turn them off, or
+put a hat on the portrait instead of showing the model. The choices are saved on
+that device and apply only while the panel is enabled.
+
+Models live in `holidays/models`. Each one builds a mesh from named parts, then
+places those parts every frame with the springs and helpers in `kit.ts`. To add a
+holiday, give it dates in `calendar.ts`, a role in `models/cast.ts`, a hat in
+`lattice/outfits.ts`, a show in `holidays/party.tsx`, and notes in
+`holidays/controls.tsx`. TypeScript points out whichever of the last four is
+missing. Drawings around the page are rows of digits in `sprites.ts`, one for each
+square.
+
 ## Validation
 
 - `bun run build` generates content, type-checks, and builds the production site.
@@ -63,4 +96,5 @@ Reduced motion skips the wipe and the model animations.
 
 Check the homepage with a continuous scroll through a morph, navigate into an
 archive article and back, and open and close a screenshot. Switch appearances in
-both directions and check the résumé print preview from dark mode.
+both directions and check the résumé print preview from dark mode. Preview each holiday
+from the debug panel after changing the portrait or the page layout.

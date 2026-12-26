@@ -2,18 +2,24 @@ import { palette, watchPalette } from "../palette";
 import { type Settings, turnRadians } from "./settings";
 import { chapterScroll } from "./scroll";
 import { gpu, type Pose } from "./gpu";
-import { scenes } from "./scenes";
+import { scenes, type Scene } from "./scenes";
+import type { Mesh } from "./mesh";
 import { sample } from "./sample";
 import { advanceEntrance, cellScale } from "./entrance";
+import { createHand } from "./hand";
+import type { Toy } from "./toy";
 
-function software(canvas: HTMLCanvasElement) {
+function software(canvas: HTMLCanvasElement, views: readonly Scene[]) {
   const ctx = canvas.getContext("2d")!;
-  const models = scenes.map((view) => view.build());
+  const models: (Mesh | undefined)[] = [];
   return {
+    forget(index: number) {
+      models[index] = undefined;
+    },
     pose(p: Pose) {
-      const cam = scenes[p.index]!;
+      const cam = views[p.index]!;
       const points = sample(
-        models[p.index]!,
+        (models[p.index] ??= cam.build()),
         {
           ...cam,
           x: 500 + (cam.x - 500) * Math.cos(p.turn),
@@ -45,16 +51,25 @@ export function mount(
   change: (i: number) => void,
   interactive: (v: boolean) => void,
   settings: Settings,
+  outfit?: Scene,
 ) {
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
 
   const button = canvas.parentElement!;
   const last = scenes.length - 1;
+  // A holiday can redress the portrait. The slot after the last chapter is
+  // for a guest that stands in for the current model, like a countdown.
+  const views = [...scenes];
+  const guest = scenes.length;
+  if (outfit) views[0] = outfit;
   const gl = canvas.getContext("webgl2", { antialias: false });
-  let engine = gl ? gpu(gl, scenes) : software(canvas);
+  let engine = gl ? gpu(gl, views) : software(canvas, views);
   let id = 0,
     previous = 0,
     flight = -1,
+    flightTime = settings.morph,
+    chapter = -1,
+    stale = false,
     action = -1;
   let preview:
     ((travel: number, degrees: number, flying: boolean) => void) | undefined;
@@ -62,7 +77,23 @@ export function mount(
     my = 0,
     clock = 0,
     pending = false;
+  // Toys on stage, by view. Each starts fresh when its model arrives.
+  const toys: (Toy | undefined)[] = [];
+  const hand = createHand(
+    button,
+    canvas,
+    () => views[pose.index],
+    () => !!toys[pose.index],
+    queue,
+  );
+  function retire(index: number) {
+    if (!toys[index]) return;
+    toys[index] = undefined;
+    engine.forget(index);
+  }
   function preference() {
+    // Reduced motion shows each toy at rest.
+    if (reduced.matches) toys.forEach((_, i) => retire(i));
     interactive(!!gl && !reduced.matches);
     queue();
   }
@@ -89,11 +120,22 @@ export function mount(
     const dt = Math.min(64, time - previous);
     previous = time;
     const { index: next, shift: distance } = scroll.read();
-    const switched = next !== pose.index;
+    const moved = next !== chapter;
+    const shown = views[guest] ? guest : next;
+    const switched = stale || shown !== pose.index;
     const initial = pose.index === -1;
-    if (switched) {
-      pose.index = next;
+    if (moved) {
+      chapter = next;
       change(next);
+    }
+    if (switched) {
+      // Only guests arrive and leave quickly enough to keep time.
+      flightTime =
+        !moved && (shown === guest || pose.index === guest)
+          ? Math.min(430, settings.morph)
+          : settings.morph;
+      pose.index = shown;
+      stale = false;
       clock = 0;
       pending = false;
       action = -1;
@@ -105,7 +147,7 @@ export function mount(
     else if (!initial && pose.entrance < 1)
       pose.entrance = advanceEntrance(pose.entrance, dt);
     const turn = pose.motion
-      ? turnRadians(distance, settings, scenes[next]!.maxRotation)
+      ? turnRadians(distance, settings, views[shown]!.maxRotation)
       : 0;
     const tilt = pose.motion ? (settings.tilt * Math.PI) / 180 : 0;
     const yaw = mx * tilt,
@@ -121,17 +163,32 @@ export function mount(
       if (pose.motion && settings.idle) clock += dt * 0.001;
       pose.time = pose.motion ? clock : 0;
     }
-    const { duration, rig } = scenes[next]!;
+    const { duration, rig, toy: make, spins } = views[shown]!;
     pose.rig = rig;
+    const toy =
+      gl && pose.motion && make ? (toys[shown] ??= make()) : undefined;
+    if (toy && "move" in engine && (switched || flight < 0)) {
+      const input = hand.frame(switched ? 0 : dt / 1000, clock);
+      const { yaw: front, pitch: tip } = views[shown]!;
+      pose.spin = spins ? 0 : input.spin;
+      input.view = [
+        front + pose.turn + pose.spin + pose.yaw * 0.84,
+        tip + pose.pitch * 0.84,
+      ];
+      toy.frame(input);
+      engine.move(shown, toy.vertices);
+    }
+    if (!toy) pose.spin = 0;
     if (action >= 0 && time - action >= duration) action = -1;
     pose.action = action < 0 ? 0 : Math.max(0, (time - action) / duration);
     if (!initial && switched && pose.motion && "prepare" in engine) {
       engine.prepare(pose);
       flight = time;
-      scroll.lock(true);
+      // Changing clothes never interrupts the reader’s own scrolling.
+      if (moved) scroll.lock(true);
     }
     if (flight >= 0 && "fly" in engine) {
-      const t = (time - flight) / settings.morph;
+      const t = (time - flight) / flightTime;
       if (t < 1) {
         preview?.(0, 0, true);
         engine.fly(t);
@@ -150,7 +207,8 @@ export function mount(
     if (
       pose.motion &&
       (pose.entrance < 1 ||
-        (next !== 0 && gl && settings.idle) ||
+        toy ||
+        (rig !== 0 && gl && settings.idle) ||
         Math.abs(pose.turn - turn) +
           Math.abs(pose.yaw - yaw) +
           Math.abs(pose.pitch - pitch) >
@@ -180,8 +238,14 @@ export function mount(
     mx = my = 0;
     queue();
   }
-  function play() {
-    if (!gl || !pose.motion || pose.index === 0 || action >= 0) return;
+  function play(event: MouseEvent) {
+    const toy = toys[pose.index];
+    if (toy) {
+      // Ignore the end of a drag, and wait for the squares to land.
+      if (flight < 0) toy.tap(...hand.at(event));
+      return;
+    }
+    if (!gl || !pose.motion || !pose.rig || action >= 0) return;
     if (flight >= 0) pending = true;
     else action = performance.now();
     queue();
@@ -199,10 +263,18 @@ export function mount(
   }
   function restored() {
     if (gl) {
-      engine = gpu(gl, scenes);
+      engine = gpu(gl, views);
       flight = -1;
       queue();
     }
+  }
+  function replace(index: number, view?: Scene) {
+    if (view) views[index] = view;
+    else views.length = guest;
+    toys[index] = undefined;
+    engine.forget(index);
+    if (index === pose.index) stale = true;
+    queue();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -222,6 +294,13 @@ export function mount(
   return {
     jump: scroll.jump,
     scrub: scroll.scrub,
+    dress(view?: Scene) {
+      const next = view ?? scenes[0]!;
+      if (next !== views[0]) replace(0, next);
+    },
+    invite(view?: Scene) {
+      if (view || views[guest]) replace(guest, view);
+    },
     tune(values: Settings) {
       Object.assign(settings, values);
       resize();
@@ -241,6 +320,7 @@ export function mount(
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
       button.removeEventListener("click", play);
+      hand.destroy();
       unwatch();
       reduced.removeEventListener("change", preference);
       engine.destroy();
