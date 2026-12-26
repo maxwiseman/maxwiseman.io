@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
 import { Header, Arrow } from "./header";
+import {
+  currentHoliday,
+  lendStage,
+  surprise,
+  useHoliday,
+} from "./holidays/today";
 import { defaults, trackHeight } from "./lattice/settings";
+import { dressed, outfitLabel } from "./lattice/outfits";
 import { mount } from "./lattice/playback";
 import s from "./story.module.css";
 
@@ -167,18 +174,38 @@ export function Story({ percent }: { percent: number }) {
   const [controller, setController] = useState<ReturnType<typeof mount>>();
   useEffect(() => {
     const settings = { ...defaults };
+    const today = currentHoliday();
     const current = mount(
       track.current!,
       canvas.current!,
       setIndex,
       setInteractive,
       settings,
+      today ? dressed(today) : undefined,
     );
     setController(current);
-    return current.destroy;
+    const takeBack = lendStage(current.invite);
+    return () => {
+      takeBack();
+      current.destroy();
+    };
   }, []);
+  const holiday = useHoliday();
+  useEffect(() => {
+    controller?.dress(holiday ? dressed(holiday) : undefined);
+  }, [controller, holiday]);
+  const liftoff = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(liftoff.current), []);
   function jump(target: number) {
     controller?.jump(target);
+  }
+  function activate() {
+    if (!interactive || index === 0) jump((index + 1) % chapters.length);
+    else if (index === last) {
+      // Once the rocket clears the page, the holiday takes over the sky.
+      clearTimeout(liftoff.current);
+      liftoff.current = window.setTimeout(surprise, 1850);
+    }
   }
   const [stage, subject] = chapters[index]!;
   useStoryDebug(controller, stage, interactive);
@@ -201,17 +228,15 @@ export function Story({ percent }: { percent: number }) {
           </section>
           <button
             className={s.figure}
+            data-figure=""
             aria-label={interactive ? actions[index] : "Next chapter"}
             aria-describedby="model-subject"
-            onClick={
-              !interactive || index === 0
-                ? () => jump((index + 1) % chapters.length)
-                : undefined
-            }
+            onClick={activate}
           >
             <canvas ref={canvas} aria-hidden />
             <span id="model-subject" hidden>
               {subject}
+              {index === 0 && holiday && ` and ${outfitLabel(holiday)}`}
             </span>
           </button>
         </main>

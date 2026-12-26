@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { PageWipe } from "./page-wipe";
 import { DebugHost } from "./debug-host";
+import { Festivities } from "./holidays/festivities";
 import { origin } from "./search";
 import s from "./story.module.css";
 export const metadata = {
@@ -45,6 +46,7 @@ export default function StoryLayout({ children }: { children: ReactNode }) {
     <div className={`${plex.className} ${plex.variable} ${s.paper}`}>
       <PageWipe>
         <DebugHost debugByDefault={debugByDefault}>{children}</DebugHost>
+        <Festivities />
       </PageWipe>
     </div>
   );

@@ -24,6 +24,7 @@
   color: var(--paper);
 }
 .paper {
+  position: relative;
   min-height: 100svh;
   --margin: clamp(22px, 6.8vw, 130px);
   --rail: clamp(66px, 12svh, 156px);

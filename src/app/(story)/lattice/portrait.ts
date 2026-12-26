@@ -1,8 +1,8 @@
 import { Mesh, spline, clamp, type Vertex } from "./mesh";
 
 const { sin, cos, abs, exp, hypot } = Math;
-const bell = (x: number, width: number) => exp(-((x / width) ** 2));
-const point = (x: number, y: number, z: number, ink: number): Vertex => [
+export const bell = (x: number, width: number) => exp(-((x / width) ** 2));
+export const point = (x: number, y: number, z: number, ink: number): Vertex => [
   (x - 280) * 2.32,
   (y - 289) * 2.32,
   z * 2.32,
@@ -10,7 +10,7 @@ const point = (x: number, y: number, z: number, ink: number): Vertex => [
 ];
 
 // Sweep a shaped strand along an XYZ spine with varying half-width.
-function sweep(
+export function sweep(
   mesh: Mesh,
   keys: number[][],
   depth: number,

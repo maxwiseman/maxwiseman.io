@@ -7,6 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { holidayNamed } from "./holidays/calendar";
+import { currentHoliday } from "./holidays/today";
 import type { mount } from "./lattice/playback";
 
 export type StorySession = {
@@ -65,10 +67,13 @@ export function DebugHost({
     const tools = { debug: () => setOpen(true) };
     window.mw = tools;
     if (!greeted) {
+      const holiday = currentHoliday();
       console.info(
         "%c" +
           signature +
-          "%c\n\nHey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations.",
+          "%c\n\n" +
+          (holiday ? holidayNamed(holiday).greeting + "\n" : "") +
+          "Hey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations.",
         "font: bold 11px/1 monospace",
         "",
         "font-weight: bold",

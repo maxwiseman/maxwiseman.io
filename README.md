@@ -54,6 +54,32 @@ them until the visitor runs `mw.debug()` in the console. Drag or resize the pane
 use Controls to preview the wipe, and use Checklist to review the current features.
 Reduced motion skips the wipe and the model animations.
 
+## Holidays
+
+Eight holidays dress up the site on the visitor’s own clock. Their dates are in
+`src/app/(story)/holidays/calendar.ts`, and `today.ts` checks them again at
+midnight. On any other day the browser never downloads the effects.
+
+| Holiday | Dates | What to try |
+| --- | --- | --- |
+| Valentine’s Day | Feb 12–14 | Catch a heart, or click the page to draw one |
+| St. Patrick’s Day | Mar 16–17 | Find the clover with four leaves |
+| Easter | Good Friday to Monday | Find six eggs across the site, one in dark mode |
+| Independence Day | Jul 2–4 | Click to launch a shell |
+| Halloween | Oct 25–31 | Get close to a sleeping bat |
+| Thanksgiving | Wednesday to Sunday | Catch the turkey at the bottom of the page |
+| Christmas | Dec 18–26 | Plow the snow, or throw a snowball |
+| New Year’s | Dec 31–Jan 1 | Stay for the last ten seconds of the year |
+
+Each one also has a surprise that follows the rocket launch in the last chapter.
+Open the debug panel and choose Holidays to preview any of them or turn them off.
+The choice is saved on that device and applies only while the panel is enabled.
+
+To add a holiday, give it dates in `calendar.ts`, an outfit in
+`lattice/outfits.ts`, a show in `holidays/party.tsx`, and a hint in
+`holidays/controls.tsx`. TypeScript points out whichever of the last three is
+missing. Drawings are rows of digits in `sprites.ts`, one for each square.
+
 ## Validation
 
 - `bun run build` generates content, type-checks, and builds the production site.
@@ -63,4 +89,5 @@ Reduced motion skips the wipe and the model animations.
 
 Check the homepage with a continuous scroll through a morph, navigate into an
 archive article and back, and open and close a screenshot. Switch appearances in
-both directions and check the résumé print preview from dark mode.
+both directions and check the résumé print preview from dark mode. Preview each holiday
+from the debug panel after changing the portrait or the page layout.

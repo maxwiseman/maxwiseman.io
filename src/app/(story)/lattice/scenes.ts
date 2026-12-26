@@ -6,7 +6,7 @@ import { chip } from "./chip";
 import { tower } from "./tower";
 import type { Camera, Mesh } from "./mesh";
 
-type Scene = Camera & {
+export type Scene = Camera & {
   build: () => Mesh;
   rig: number;
   duration: number;

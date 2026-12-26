@@ -79,6 +79,7 @@ export function gpu(
   const lattice = program(squareVertex, squareFragment, true);
   function upload(index: number) {
     const model = scenes[index]!.build(),
+      kept = dispose.length,
       vao = array();
     for (const [i, values] of [model.vertices, model.joints].entries()) {
       attribute(i, buffer());
@@ -90,10 +91,22 @@ export function gpu(
       new Uint16Array(model.triangles),
       gl.STATIC_DRAW,
     );
-    return { vao, count: model.triangles.length };
+    // Collect this model’s buffers so it can be replaced on its own.
+    const owned = dispose.splice(kept);
+    return {
+      vao,
+      count: model.triangles.length,
+      clear: () => owned.forEach((f) => f()),
+    };
   }
   // A long project list shares one context. Upload each mesh on first use.
-  const models: ReturnType<typeof upload>[] = [];
+  const models: (ReturnType<typeof upload> | undefined)[] = [];
+  dispose.push(() => models.forEach((model) => model?.clear()));
+  // Build a scene again the next time it is drawn.
+  function forget(index: number) {
+    models[index]?.clear();
+    models[index] = undefined;
+  }
   const particles = array(),
     pairs = buffer();
   attribute(0, pairs, 32);
@@ -262,6 +275,7 @@ export function gpu(
   return {
     pose,
     prepare,
+    forget,
     fly: (t: number) => points(t),
     destroy: () => dispose.forEach((clear) => clear()),
   };
