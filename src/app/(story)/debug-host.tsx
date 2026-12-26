@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { commands, type Commands } from "./extras/commands";
-import { holidayNamed } from "./holidays/calendar";
+import { occasionNamed } from "./holidays/calendar";
 import { currentHoliday } from "./holidays/today";
 import type { mount } from "./lattice/playback";
 
@@ -84,7 +84,7 @@ export function DebugHost({
         "%c" +
           signature +
           "%c\n\n" +
-          (holiday ? holidayNamed(holiday).greeting + "\n" : "") +
+          (holiday ? occasionNamed(holiday).greeting + "\n" : "") +
           "Hey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations, or %cmw.help()%c for more.",
         "font: bold 11px/1 monospace",
         "",

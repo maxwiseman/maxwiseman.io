@@ -180,7 +180,7 @@ A holiday is a guest on the page. It brings one model for the introduction, one 
 - **Name it at a glance.** Judge the silhouette at phone size first, with no label. The hats remain in the debug panel, where each one is geometry added to the portrait.
 - **Light it for the paper.** A lit surface takes smaller squares on white and larger ones on black. Eyes stay dark in both, so a face never turns into a negative.
 - **Leave the scroll alone.** A sideways drag spins the model, and it winds back to face the reader. A vertical swipe always scrolls the page.
-- **Keep the words calm.** Weather shrinks to nothing as it comes within **28 px** of text, a control or a screenshot. Only a surprise the reader asked for may cross the words, and only briefly.
+- **Keep the words calm.** Weather shrinks to nothing as it comes within **28 px** of text, a control or a screenshot. The game-day crowd stays in its seats, so it may sit in the margin below them. Only a surprise the reader asked for may cross the words, and only briefly.
 - **Stay sparse.** Aim for 5–15 drawings on screen, or up to 190 single squares of snow. Something should respond to the pointer, and nothing should need to be noticed.
 - **Invert over ink.** Blend the weather by difference so a square stays visible in front of a dark model and in both appearances.
 - **Rest for reduced motion.** Show the model at rest and keep the hidden eggs. Leave out everything that moves.
@@ -193,8 +193,9 @@ The models should feel like things on a desk. People will push them before they 
 - **Tell a little of the story.** A trick should belong to its chapter. The $200 PC has a screw left over. The laptop shows the sky over Knoxville.
 - **Hide it, then make it obvious.** An extra never asks for attention or blocks the way. Once someone sets it off, it should fill the space, react to the pointer and clean up after itself.
 - **Let it be stopped.** Clicking a link, pressing Escape or waiting always gets the page back. Skip extras with reduced motion.
-- **Only claim what’s true.** Count down to real launches with a confirmed time. Show the real sky. When a source is unavailable, show the ordinary model and say nothing.
+- **Only claim what’s true.** Count down to real launches with a confirmed time. Show the real sky and the real score. When a source is unavailable, show the ordinary model and say nothing.
 - **Rest when nobody is looking.** A settled model draws no frames. Load extras when they’re asked for.
+- **Fit letters to the squares.** Lettering on a model uses dots exactly two squares wide at desktop size, on a face that’s nearly square to the reader. Half a square of error turns an N into an H.
 - **Stay in the lattice.** Use upright squares in paper and ink, with no confetti colors, emoji, sound or badges.
 
 ## 14. Review before release

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { todayInKnoxville } from "./knoxville";
 
 // What’s going on outside, as told by /today.json. Everything here is optional.
 // The site looks the same as ever when a service is down.
@@ -16,7 +17,25 @@ export type Weather = {
   wind: number;
 };
 export type Launch = { rocket: string; mission: string; at: string };
-export type Game = { day: string; opponent: string };
+export type Game = {
+  id: string;
+  day: string;
+  opponent: string;
+  // What a scoreboard calls them.
+  short: string;
+};
+export type Score = {
+  // “Off” is a game that was postponed or canceled.
+  state: "before" | "playing" | "over" | "off";
+  kickoff: string | null;
+  us: number;
+  them: number;
+  // Overtime starts at five.
+  period: number;
+  clock: string;
+  pause: "half" | "delay" | null;
+  ball: "us" | "them" | null;
+};
 export type Live = {
   made: string;
   weather: Weather | null;
@@ -24,10 +43,17 @@ export type Live = {
   games: Game[];
 };
 
-const nothing: Live = { made: "", weather: null, launches: [], games: [] };
+type Now = Live & { score: Score | null };
+const nothing: Now = {
+  made: "",
+  weather: null,
+  launches: [],
+  games: [],
+  score: null,
+};
 let real = nothing;
 // The debug panel and the console can make something up.
-let pretended: Partial<Live> = {};
+let pretended: Partial<Now> = {};
 let now = nothing;
 const listeners = new Set<() => void>();
 function settle() {
@@ -35,9 +61,9 @@ function settle() {
   listeners.forEach((notify) => notify());
 }
 export const live = () => now;
-export function pretend(next: Partial<Live>) {
+export function pretend(next: Partial<Now>) {
   pretended = { ...pretended, ...next };
-  for (const key of Object.keys(next) as (keyof Live)[])
+  for (const key of Object.keys(next) as (keyof Now)[])
     if (next[key] === undefined) delete pretended[key];
   settle();
 }
@@ -53,8 +79,10 @@ async function ask(again = true) {
   try {
     const response = await fetch("/today.json");
     if (!response.ok) return;
-    real = (await response.json()) as Live;
+    const { score } = real;
+    real = { ...((await response.json()) as Live), score };
     settle();
+    if (!scoreTimer) void askScore();
     // A quiet site can serve an old copy while it makes a new one.
     if (again && Date.now() - Date.parse(real.made) > 12 * minute)
       timer = window.setTimeout(() => void ask(false), 6000);
@@ -62,10 +90,50 @@ async function ask(again = true) {
     /* Offline. Ask again later. */
   }
 }
-function returned() {
-  if (!document.hidden && Date.now() - asked > 10 * minute) void ask();
+
+const isToday = ({ day }: Game) => day === todayInKnoxville();
+let scoreTimer = 0,
+  heard = 0;
+// Follow a home game. Ask often while they play, and seldom before kickoff.
+function patience() {
+  const { score } = real;
+  if (!score) return minute;
+  if (score.state === "playing") return score.pause ? minute : 20000;
+  if (!score.kickoff) return 10 * minute;
+  const left = Date.parse(score.kickoff) - Date.now();
+  return Math.min(10 * minute, Math.max(minute / 2, left / 2));
 }
-function subscribe(listener: () => void) {
+async function askScore() {
+  clearTimeout(scoreTimer);
+  scoreTimer = 0;
+  if (document.hidden || !listeners.size) return;
+  if (!real.games.some(isToday)) {
+    if (real.score) real = { ...real, score: null };
+    return;
+  }
+  try {
+    const response = await fetch("/score.json");
+    if (!response.ok) throw new Error(String(response.status));
+    real = { ...real, score: (await response.json()) as Score | null };
+    heard = Date.now();
+    settle();
+  } catch {
+    // An old score is worse than none.
+    if (real.score?.state === "playing" && Date.now() - heard > 4 * minute) {
+      real = { ...real, score: null };
+      settle();
+    }
+  }
+  const { score } = real;
+  if (listeners.size && score?.state !== "over" && score?.state !== "off")
+    scoreTimer = window.setTimeout(askScore, patience());
+}
+function returned() {
+  if (document.hidden) return;
+  if (Date.now() - asked > 10 * minute) void ask();
+  if (real.games.some(isToday)) void askScore();
+}
+export function watchLive(listener: () => void) {
   if (!listeners.size) {
     void ask();
     document.addEventListener("visibilitychange", returned);
@@ -75,23 +143,17 @@ function subscribe(listener: () => void) {
     listeners.delete(listener);
     if (!listeners.size) {
       clearTimeout(timer);
+      clearTimeout(scoreTimer);
+      scoreTimer = 0;
       document.removeEventListener("visibilitychange", returned);
     }
   };
 }
 export const useLive = () =>
-  useSyncExternalStore(subscribe, live, () => nothing);
+  useSyncExternalStore(watchLive, live, () => nothing);
 
-// Tennessee plays on Knoxville’s calendar, wherever the reader is.
-const knoxvilleDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  dateStyle: "short",
-});
-export const todayInKnoxville = () => knoxvilleDay.format(new Date());
-export const gameToday = () => {
-  const today = todayInKnoxville();
-  return now.games.find(({ day }) => day === today);
-};
+export const gameToday = () =>
+  now.score?.state === "off" ? undefined : now.games.find(isToday);
 
 // A launch is on the clock for its last day, and for a minute after it goes.
 export function nextLaunch(at = Date.now()) {

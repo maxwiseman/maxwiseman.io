@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  holidayNamed,
+  occasionNamed,
   holidays,
   season,
   upcoming,
-  type HolidayId,
+  type Occasion,
 } from "./calendar";
 import { hideEggs, useFoundEggs } from "./eggs";
 import { eggs } from "./sprites";
@@ -66,7 +66,7 @@ export function useHolidayChoice() {
 }
 
 const notes: Record<
-  HolidayId,
+  Occasion,
   { model: string; hint: string; surprise: string }
 > = {
   valentines: {
@@ -109,6 +109,12 @@ const notes: Record<
     model: "The pointer is a lamp. Drag to spin the ball, or click to drop it.",
     hint: "Click the page to launch a shell. On December 31, the countdown starts by itself ten seconds before midnight.",
     surprise: "Count down from ten",
+  },
+  gameday: {
+    model:
+      "The board has the real score. Click where you want to kick a field goal.",
+    hint: "Swipe across the crowd to start the wave, or click the page to throw them a football.",
+    surprise: "Take the goalposts to the river",
   },
 };
 
@@ -162,10 +168,10 @@ export function HolidayControls({
       {option("auto", "Follow the calendar")}
       {option("off", "Off")}
       <p>
-        {choice === "auto" && active
-          ? `${holidayNamed(active).name} is on now. `
+        {active === "gameday" || (choice === "auto" && active)
+          ? `${occasionNamed(active).name} is on now. `
           : ""}
-        {holidayNamed(next.id).name} is next, on {format.format(next.first)}.
+        {occasionNamed(next.id).name} is next, on {format.format(next.first)}.
       </p>
       <h3 className={s.category}>Introduction</h3>
       {(

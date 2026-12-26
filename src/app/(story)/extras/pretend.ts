@@ -1,10 +1,5 @@
-import {
-  live,
-  pretend,
-  todayInKnoxville,
-  type Game,
-  type Weather,
-} from "../live";
+import { todayInKnoxville } from "../knoxville";
+import { live, pretend, type Game, type Score, type Weather } from "../live";
 
 // Made-up news for the debug panel and the console. A reload clears it.
 const sky = (words: string, changes: Partial<Weather> = {}): Weather => ({
@@ -38,11 +33,49 @@ export const pretendSky = (name?: Sky) =>
 
 let practice: Game[] | undefined;
 export const practicing = () => !!practice && live().games === practice;
-export function pretendGame(on: boolean) {
-  practice = on
-    ? [{ day: todayInKnoxville(), opponent: "Practice" }]
-    : undefined;
-  pretend({ games: practice });
+const third: Score = {
+  state: "playing",
+  kickoff: null,
+  us: 17,
+  them: 14,
+  period: 3,
+  clock: "8:42",
+  pause: null,
+  ball: "us",
+};
+export const moments = {
+  before: { state: "before", us: 0, them: 0, period: 0, clock: "0:00" },
+  playing: third,
+  over: { state: "over", us: 34, them: 14, period: 4, clock: "0:00" },
+} satisfies Record<string, Partial<Score>>;
+export type Moment = keyof typeof moments;
+export function pretendGame(on: boolean, moment: Moment = "playing") {
+  if (!on) {
+    practice = undefined;
+    pretend({ games: undefined, score: undefined });
+    return;
+  }
+  practice ??= [
+    {
+      id: "practice",
+      day: todayInKnoxville(),
+      opponent: "the scout team",
+      short: "PREP",
+    },
+  ];
+  const kickoff = new Date(Date.now() + 90 * 60000).toISOString();
+  pretend({
+    games: practice,
+    score: { ...third, kickoff, ball: null, ...moments[moment] },
+  });
+}
+export function pretendTouchdown() {
+  if (!practicing()) pretendGame(true);
+  const now = live().score!;
+  const { us, them } = now;
+  // Before or after the game, start it up again.
+  const next = now.state === "playing" ? now : { ...third, them };
+  pretend({ score: { ...next, us: us + 7 } });
 }
 
 let over = 0;

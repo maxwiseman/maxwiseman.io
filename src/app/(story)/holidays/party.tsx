@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { halloween } from "./bats";
-import type { HolidayId } from "./calendar";
+import type { Occasion } from "./calendar";
 import { stPatricks } from "./clovers";
 import { easter, thanksgiving } from "./critters";
+import { gameday } from "./crowd";
 import { EggHunt } from "./egg-hunt";
 import { independence, newYears } from "./fireworks";
 import { valentines } from "./hearts";
@@ -12,7 +13,7 @@ import { christmas } from "./snow";
 import { onSurprise } from "./today";
 import s from "./party.module.css";
 
-const shows: Record<HolidayId, MakeShow> = {
+const shows: Record<Occasion, MakeShow> = {
   valentines,
   "st-patricks": stPatricks,
   easter,
@@ -21,6 +22,7 @@ const shows: Record<HolidayId, MakeShow> = {
   thanksgiving,
   christmas,
   "new-year": newYears,
+  gameday,
 };
 
 function perform(canvas: HTMLCanvasElement, make: MakeShow) {
@@ -95,7 +97,7 @@ function perform(canvas: HTMLCanvasElement, make: MakeShow) {
   };
 }
 
-export default function Party({ holiday }: { holiday: HolidayId }) {
+export default function Party({ holiday }: { holiday: Occasion }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     // Reduced motion keeps the outfit and the eggs, and nothing that moves.

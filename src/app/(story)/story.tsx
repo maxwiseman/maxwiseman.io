@@ -5,7 +5,7 @@ import { Countdown } from "./countdown";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
 import { Header, Arrow } from "./header";
-import type { HolidayId } from "./holidays/calendar";
+import type { Occasion } from "./holidays/calendar";
 import type { Guest } from "./holidays/models/cast";
 import {
   currentHoliday,
@@ -19,6 +19,7 @@ import { defaults, trackHeight } from "./lattice/settings";
 import { mount } from "./lattice/playback";
 import { scenes } from "./lattice/scenes";
 import type { Lesson } from "./lattice/toys";
+import { Score } from "./score";
 import s from "./story.module.css";
 
 const chapters = [
@@ -49,7 +50,7 @@ const last = chapters.length - 1;
 
 // Holiday models are only downloaded on a holiday. If that fails, the
 // portrait opens the story as usual.
-const greet = (id: HolidayId | null, look: Look): Promise<Guest | undefined> =>
+const greet = (id: Occasion | null, look: Look): Promise<Guest | undefined> =>
   id
     ? import("./holidays/models/cast").then(
         ({ guest }) => guest(id, look),
@@ -69,6 +70,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
             <br />
             <span>University of Tennessee, Knoxville</span>
           </p>
+          <Score />
           <div className={s.contact}>
             <a href="https://github.com/maxwiseman">
               GitHub <Arrow />

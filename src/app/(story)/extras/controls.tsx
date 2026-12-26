@@ -3,14 +3,18 @@ import { usePathname } from "next/navigation";
 import { useContext, useState } from "react";
 import type { StorySession } from "../debug-host";
 import { useHoliday } from "../holidays/today";
-import { todayInKnoxville, useLive } from "../live";
+import { todayInKnoxville } from "../knoxville";
+import { useLive } from "../live";
 import { PageLink, PageWave } from "../page-wipe";
 import {
+  moments,
   practicing,
   pretendGame,
   pretendLaunch,
   pretendSky,
+  pretendTouchdown,
   skies,
+  type Moment,
   type Sky,
 } from "./pretend";
 import { startLife } from "./signals";
@@ -28,8 +32,14 @@ const date = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const occasions: Record<Moment, string> = {
+  before: "Before kickoff",
+  playing: "Third quarter",
+  over: "After a win",
+};
+
 export function ExtraControls({ story }: { story?: StorySession }) {
-  const { weather, launches, games } = useLive();
+  const { weather, launches, games, score } = useLive();
   const holiday = useHoliday();
   const path = usePathname();
   const wipe = useContext(PageWave);
@@ -68,8 +78,14 @@ export function ExtraControls({ story }: { story?: StorySession }) {
       launch && moment.format(new Date(launch.at)),
     ],
     [
-      game ? `${game.opponent} at Tennessee` : "Next home game",
-      game && date.format(new Date(game.day)),
+      practicing()
+        ? "Practice game"
+        : game
+          ? `${game.opponent} at Tennessee`
+          : "Next home game",
+      score && game?.day === today
+        ? `${score.us}–${score.them}`
+        : game && date.format(new Date(game.day)),
     ],
   ];
   return (
@@ -116,10 +132,32 @@ export function ExtraControls({ story }: { story?: StorySession }) {
         />
         Tennessee is at home today
       </label>
+      {practicing() && (
+        <>
+          {(Object.keys(moments) as Moment[]).map((moment) => (
+            <label key={moment} className={`${s.idle} ${s.choice}`}>
+              <input
+                type="radio"
+                name="moment"
+                checked={score?.state === moment}
+                onChange={() => pretendGame(true, moment)}
+              />
+              {occasions[moment]}
+            </label>
+          ))}
+          <button className={s.test} onClick={pretendTouchdown}>
+            Score a touchdown
+          </button>
+        </>
+      )}
       <button className={s.test} disabled={reduced} onClick={() => wipe()}>
         Preview wipe ↑
       </button>
-      <p>Pages change behind a checkerboard when Tennessee plays at home.</p>
+      <p>
+        When Tennessee plays at home, a scoreboard with the live score opens the
+        homepage, a crowd sits at the bottom of every page, and pages change
+        behind a checkerboard.
+      </p>
       <h3 className={s.category}>Hidden</h3>
       <button
         className={s.test}

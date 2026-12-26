@@ -1,8 +1,15 @@
 import type { StorySession } from "../debug-host";
-import { holidayNamed, holidays } from "../holidays/calendar";
+import { occasionNamed, holidays } from "../holidays/calendar";
 import { chooseHoliday, currentHoliday } from "../holidays/today";
 import { live } from "../live";
-import { isSky, practicing, pretendGame, pretendSky, skies } from "./pretend";
+import {
+  isSky,
+  practicing,
+  pretendGame,
+  pretendSky,
+  pretendTouchdown,
+  skies,
+} from "./pretend";
 import { startLife } from "./signals";
 
 const letters = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -63,7 +70,7 @@ export function commands(
       }
       if (!next) return `Try ${list(holidays.map(({ id }) => id))} or "off".`;
       chooseHoliday(next.id);
-      return `${holidayNamed(next.id).greeting} mw.party("off") puts it away.`;
+      return `${occasionNamed(next.id).greeting} mw.party("off") puts it away.`;
     },
     // The rest are for people who look.
     nap: () =>
@@ -100,8 +107,12 @@ export function commands(
     gameday() {
       pretendGame(!practicing());
       return practicing()
-        ? "Tennessee is at home. Go to another page."
+        ? "It’s football time in Tennessee! Try mw.touchdown()."
         : "Back to the real schedule.";
+    },
+    touchdown() {
+      pretendTouchdown();
+      return "Seven for the good guys.";
     },
     life() {
       if (!document.querySelector("[data-day]"))

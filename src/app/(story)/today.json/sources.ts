@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import type { Game, Launch, Weather } from "../live";
+import { dayInKnoxville } from "../knoxville";
+import type { Game, Launch, Score, Weather } from "../live";
 
 const minutes = 60;
 const hours = 60 * minutes;
@@ -105,22 +106,20 @@ export const getLaunches = unstable_cache(
 
 type Schedule = {
   events?: {
+    id: string;
     date: string;
     competitions: {
       neutralSite?: boolean;
-      venue?: { fullName?: string };
       competitors: {
         homeAway: string;
-        team: { id: string; location: string };
+        team: { id: string; location: string; abbreviation: string };
       }[];
     }[];
   }[];
 };
+const football =
+  "https://site.api.espn.com/apis/site/v2/sports/football/college-football/";
 const tennessee = "2633";
-const day = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  dateStyle: "short",
-});
 // Home games at Neyland, including any in the playoffs. A game without a
 // kickoff time yet is still on the right day.
 export const getGames = unstable_cache(
@@ -130,22 +129,77 @@ export const getGames = unstable_cache(
     const schedules = await Promise.all(
       [2, 3].map((part) =>
         read<Schedule>(
-          `https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/${tennessee}/schedule?season=${season}&seasontype=${part}`,
+          `${football}teams/${tennessee}/schedule?season=${season}&seasontype=${part}`,
         ),
       ),
     );
     return schedules
       .flatMap(({ events = [] }) => events)
-      .flatMap(({ date, competitions: [match] }) => {
+      .flatMap(({ id, date, competitions: [match] }) => {
         const home = match?.competitors.find((t) => t.homeAway === "home");
         const away = match?.competitors.find((t) => t.homeAway === "away");
         if (home?.team.id !== tennessee || !away || match?.neutralSite)
           return [];
         return [
-          { day: day.format(new Date(date)), opponent: away.team.location },
+          {
+            id,
+            day: dayInKnoxville(Date.parse(date)),
+            opponent: away.team.location,
+            short: away.team.abbreviation,
+          },
         ];
       });
   },
-  ["neyland-schedule"],
+  ["neyland-games"],
   { revalidate: 6 * hours },
 );
+
+export type Match = {
+  date: string;
+  competitions: {
+    timeValid?: boolean;
+    status: {
+      period: number;
+      displayClock: string;
+      type: { name: string; state: string; completed: boolean };
+    };
+    situation?: { possession?: string };
+    competitors: { id: string; score?: string }[];
+  }[];
+};
+// What a scoreboard would say. ESPN keeps called-off games under “post”, so
+// only a completed one is over.
+export function readScore(
+  { date, competitions: [match] }: Match,
+  home = tennessee,
+): Score {
+  if (!match) throw new Error("No game");
+  const { status, situation, competitors, timeValid } = match;
+  const { name, state, completed } = status.type;
+  const us = competitors.find(({ id }) => id === home),
+    them = competitors.find(({ id }) => id !== home);
+  const ball = situation?.possession;
+  const live = state === "in" || /DELAY|SUSPENDED/.test(name);
+  return {
+    state: completed
+      ? "over"
+      : live
+        ? "playing"
+        : state === "pre"
+          ? "before"
+          : "off",
+    kickoff: timeValid === false ? null : date,
+    us: Number(us?.score ?? 0),
+    them: Number(them?.score ?? 0),
+    period: status.period,
+    clock: status.displayClock,
+    pause: /HALFTIME/.test(name)
+      ? "half"
+      : /DELAY|SUSPENDED/.test(name)
+        ? "delay"
+        : null,
+    ball: !live || !ball ? null : ball === home ? "us" : "them",
+  };
+}
+export const getScore = async (id: string) =>
+  readScore(await read<Match>(`${football}scoreboard/${id}`));
