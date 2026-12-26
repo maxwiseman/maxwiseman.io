@@ -14,6 +14,8 @@ export type Scene = Camera & {
   // gives the same model at rest.
   toy?: () => Toy;
   spins?: boolean;
+  // Dragging does nothing to this one.
+  fixed?: boolean;
 };
 
 export const laptopScene = {

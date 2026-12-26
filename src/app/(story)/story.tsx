@@ -18,6 +18,7 @@ import {
 import { defaults, trackHeight } from "./lattice/settings";
 import { mount } from "./lattice/playback";
 import { scenes } from "./lattice/scenes";
+import type { Lesson } from "./lattice/toys";
 import s from "./story.module.css";
 
 const chapters = [
@@ -195,7 +196,7 @@ export function Story({ percent }: { percent: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<ReturnType<typeof mount>>();
   const [guest, setGuest] = useState<Guest>();
-  const [taught, setTaught] = useState(false);
+  const [lessons, setLessons] = useState<Lesson[]>();
   useEffect(() => {
     let current: ReturnType<typeof mount> | undefined,
       takeBack: (() => void) | undefined,
@@ -214,10 +215,10 @@ export function Story({ percent }: { percent: number }) {
       setGuest(first);
       setController(current);
       takeBack = lendStage(current.invite);
-      void learn().then((lessons) => {
-        if (left || !lessons) return;
-        current?.teach(lessons);
-        setTaught(true);
+      void learn().then((learned) => {
+        if (left || !learned) return;
+        current?.teach(learned);
+        setLessons(learned);
       });
     }
     const today = currentHoliday();
@@ -252,7 +253,7 @@ export function Story({ percent }: { percent: number }) {
   }
   const [stage, subject] = chapters[index]!;
   const opening = index === 0 ? guest : undefined;
-  const trick = index === 0 ? opening?.action : taught && actions[index];
+  const trick = index === 0 ? opening?.action : lessons && actions[index];
   const toy = (interactive && trick) || undefined;
   useStoryDebug(controller, stage, interactive);
   return (
@@ -275,7 +276,7 @@ export function Story({ percent }: { percent: number }) {
           <button
             className={s.figure}
             data-figure=""
-            data-toy={toy && ""}
+            data-toy={toy && !lessons?.[index]?.fixed ? "" : undefined}
             aria-label={toy ?? (index ? "Next chapter" : actions[0])}
             aria-describedby="model-subject"
             onClick={activate}

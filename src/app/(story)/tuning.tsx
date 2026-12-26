@@ -31,7 +31,7 @@ import {
 } from "./dev-settings";
 const scenes = [
   ["Introduction", "Falls asleep after a minute"],
-  ["Today", "Pluck the pins or flip the lid"],
+  ["Today", "Click to separate the layers"],
   ["Laptop", "Type on it or slam the lid"],
   ["PC", "Flick the fans or take it apart"],
   ["Browser", "Click to play the game"],

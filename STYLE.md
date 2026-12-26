@@ -189,7 +189,7 @@ A holiday is a guest on the page. It brings one model for the introduction, one 
 
 The models should feel like things on a desk. People will push them before they read anything, so each one needs to push back.
 
-- **Move real parts.** Flick a fan, pluck a pin, press a key, throw a card. Give every part a spring, a limit and a place to return to. Cut the finished model apart rather than building a second one.
+- **Move real parts.** Flick a fan, press a key, throw a card. Give every part a spring, a limit and a place to return to. Cut the finished model apart rather than building a second one.
 - **Tell a little of the story.** A trick should belong to its chapter. The $200 PC has a screw left over. The laptop shows the sky over Knoxville.
 - **Hide it, then make it obvious.** An extra never asks for attention or blocks the way. Once someone sets it off, it should fill the space, react to the pointer and clean up after itself.
 - **Let it be stopped.** Clicking a link, pressing Escape or waiting always gets the page back. Skip extras with reduced motion.

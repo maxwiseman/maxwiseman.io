@@ -30,9 +30,7 @@ export function chip() {
     for (let j = 0; j < 4; j++) {
       const x = -238 + i * 122,
         y = -238 + j * 122;
-      const core = m.vertices.length;
       box(m, x, y, 31, 108, 108, 3, (i + j) % 2 ? 0.38 : 0.56);
-      m.rig(core, part.core, i, j);
     }
   }
 

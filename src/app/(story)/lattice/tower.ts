@@ -103,7 +103,6 @@ export function tower() {
   }
   move(390, 0, 0);
   box(m, -210, -345, 328, 420, 690, 34, 0.88, 0.55, 0.79);
-  move(0, 0, 257);
   // Front fascia with disc drive and intake fans.
   box(m, -202, -362, 355, 404, 716, 25, 0.35, 0.6, 0.83);
   frame(m, -202, -362, 356, 404, 716, 12, 0.68);

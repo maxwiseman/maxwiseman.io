@@ -90,7 +90,7 @@ square.
 ## Toys and extras
 
 Every model on the homepage is a toy. It answers the pointer, and a click, tap or
-Enter sets off its trick. The toys are in `lattice/toys`, one for each chapter in the
+Enter sets off its trick. The chip only answers a click. The toys are in `lattice/toys`, one for each chapter in the
 order of `index.ts`. `puppet()` in `lattice/kit.ts` cuts the chapter’s finished
 mesh into the parts named in `lattice/channels.ts`, and the toy moves those parts
 every frame. They download after the page is up. Until then, and with reduced

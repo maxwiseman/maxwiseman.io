@@ -8,9 +8,10 @@ import { rocketToy } from "./rocket";
 import { towerToy } from "./tower";
 
 // One for each chapter, in order.
-export const lessons: Pick<Scene, "toy" | "spins">[] = [
+export type Lesson = Pick<Scene, "toy" | "spins" | "fixed">;
+export const lessons: Lesson[] = [
   { toy: napToy },
-  { toy: chipToy },
+  { toy: chipToy, fixed: true },
   { toy: laptopToy },
   { toy: towerToy },
   { toy: browserToy },

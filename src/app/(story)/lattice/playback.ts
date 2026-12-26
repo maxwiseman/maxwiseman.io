@@ -8,6 +8,7 @@ import { sample } from "./sample";
 import { advanceEntrance, cellScale } from "./entrance";
 import { createHand } from "./hand";
 import type { Toy } from "./toy";
+import type { Lesson } from "./toys";
 
 // Seconds before a quiet page gets sleepy.
 export const drowsy = 60;
@@ -92,7 +93,7 @@ export function mount(
     button,
     canvas,
     () => views[pose.index],
-    () => !!toys[pose.index]?.tap,
+    () => !!toys[pose.index]?.tap && !views[pose.index]!.fixed,
     queue,
   );
   function retire(index: number) {
@@ -150,7 +151,7 @@ export function mount(
     if (!motion || (switched && !initial)) pose.entrance = 1;
     else if (!initial && pose.entrance < 1)
       pose.entrance = advanceEntrance(pose.entrance, dt);
-    const { toy: make, spins, maxRotation } = views[shown]!;
+    const { toy: make, spins, fixed, maxRotation } = views[shown]!;
     const turn = motion ? turnRadians(distance, settings, maxRotation) : 0;
     const tilt = motion ? (settings.tilt * Math.PI) / 180 : 0;
     const yaw = mx * tilt,
@@ -170,7 +171,7 @@ export function mount(
       input.quiet = (performance.now() - touched) / 1000;
       const { yaw: front, pitch: tip } = views[shown]!;
       const [leaning, nodding] = toy.lean ?? [0, 0];
-      pose.spin = (spins ? 0 : input.spin) + leaning;
+      pose.spin = (spins || fixed ? 0 : input.spin) + leaning;
       pose.nod = nodding;
       input.view = [
         front + pose.turn + pose.spin + pose.yaw * 0.84,
@@ -312,7 +313,7 @@ export function mount(
     },
     // The chapters learn to play once the page has loaded. Each toy starts as
     // the model it replaces, so nothing jumps.
-    teach(lessons: readonly Pick<Scene, "toy" | "spins">[]) {
+    teach(lessons: readonly Lesson[]) {
       lessons.forEach((lesson, i) => {
         Object.assign(own[i]!, lesson);
         if (views[i] === own[i]) engine.forget(i);

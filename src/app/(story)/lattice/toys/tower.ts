@@ -10,6 +10,7 @@ import {
   spring,
   turned,
   within,
+  type Cut,
   type V3,
 } from "../kit";
 import { towerScene } from "../scenes";
@@ -24,10 +25,19 @@ const front = towerScene.yaw,
 // Take the PC apart and put it back together. The fans spin with a flick.
 export function towerToy() {
   const doll = puppet(tower());
-  const panels = doll
-    .named(part.panel)
-    .map((cut, i) => ({ cut, order: i, landed: true }));
-  const last = panels.length - 1;
+  const panels = doll.named(part.panel);
+  const paired = (a: Cut, b: Cut) => String(a.joint) === String(b.joint);
+  // Whatever travels farthest leaves first and comes home last. That way
+  // nothing passes through the part in front of it.
+  const steps = panels
+    .filter((cut, i) => panels.findIndex((other) => paired(cut, other)) === i)
+    .map((cut) => ({
+      joint: cut.joint,
+      cuts: panels.filter((other) => paired(cut, other)),
+      landed: true,
+    }))
+    .sort((a, b) => Math.hypot(...b.joint) - Math.hypot(...a.joint));
+  const last = steps.length - 1;
   const away = 1.35,
     beat = 0.085,
     trip = 0.28;
@@ -36,7 +46,7 @@ export function towerToy() {
     (cut) => {
       const side = cut.channel === part.cooler;
       // The blades travel with the panel that holds their rim.
-      const { cut: mount } = panels.find(({ cut: { joint } }) =>
+      const mount = panels.find(({ joint }) =>
         side ? joint[0] === -479 : joint[2] === 415,
       )!;
       return { cut, mount, side, angle: 0, rate: 1.2 };
@@ -109,8 +119,7 @@ export function towerToy() {
       lean[0] = 0.16 * open;
       lean[1] = 0.06 * open;
 
-      for (const panel of panels) {
-        const { cut, order } = panel;
+      steps.forEach((step, order) => {
         // Pieces overshoot on the way out and come home one at a time.
         const out = Math.min(
           1,
@@ -122,16 +131,16 @@ export function towerToy() {
         );
         const pop = 1 + 2.2 * (out - 1) ** 3 + 1.2 * (out - 1) ** 2;
         const far = since > done ? 0 : pop * (1 - back * back);
-        if (back >= 1 && !panel.landed) {
-          panel.landed = true;
-          const [dx, dy] = cut.joint;
-          jolt.v += dy < 0 ? 120 : -70;
-          twist.v -= Math.sign(dx) * 0.28;
+        const [px, py, pz] = step.joint;
+        if (back >= 1 && !step.landed) {
+          step.landed = true;
+          jolt.v += py < 0 ? 120 : -70;
+          twist.v -= Math.sign(px) * 0.28;
           if (order === 0) finish();
         }
-        const [px, py, pz] = cut.joint;
-        cut.at = within(root, place([px * far, py * far, pz * far]));
-      }
+        const at = within(root, place([px * far, py * far, pz * far]));
+        for (const cut of step.cuts) cut.at = at;
+      });
       for (const fan of fans) {
         const { cut, mount, side } = fan;
         const [sx, sy] = seen(cut.joint, view);
@@ -216,7 +225,7 @@ export function towerToy() {
     () => {
       if (since < done + 0.2) return;
       since = 0;
-      for (const panel of panels) panel.landed = false;
+      for (const step of steps) step.landed = false;
       jolt.v -= 200;
     },
     { lean },
