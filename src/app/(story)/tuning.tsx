@@ -11,6 +11,7 @@ import {
 } from "react";
 import { defaults, type Settings } from "./lattice/settings";
 import type { StorySession } from "./debug-host";
+import { ExtraControls } from "./extras/controls";
 import { HolidayControls, useHolidayChoice } from "./holidays/controls";
 import { PageWave } from "./page-wipe";
 import s from "./tuning.module.css";
@@ -29,13 +30,13 @@ import {
   previewSettings,
 } from "./dev-settings";
 const scenes = [
-  ["Introduction", "Select the portrait to start"],
-  ["Today", "MW chip with separable layers"],
-  ["Laptop", "Moving sun and closing lid"],
-  ["PC", "Spinning fans and rebuild"],
-  ["Browser", "Clicking cursor and game"],
-  ["Flashcards", "Blinking ? and card flip"],
-  ["Rocket", "Moving trace and liftoff"],
+  ["Introduction", "Falls asleep after a minute"],
+  ["Today", "Pluck the pins or flip the lid"],
+  ["Laptop", "Type on it or slam the lid"],
+  ["PC", "Flick the fans or take it apart"],
+  ["Browser", "Click to play the game"],
+  ["Flashcards", "Flip a card or throw it away"],
+  ["Rocket", "Tip it over or launch it"],
 ] as const;
 
 const features = [
@@ -49,7 +50,7 @@ const features = [
   "Skills and project links on slide two",
   "Mobile layout and reduced motion",
 ];
-const tabs = ["Controls", "Holidays", "Checklist"] as const;
+const tabs = ["Controls", "Holidays", "Extras", "Checklist"] as const;
 
 type Point = { x: number; y: number };
 function SliderTrack() {
@@ -142,6 +143,20 @@ const festive = [
   "Still models and eggs only with reduced motion",
   "Preview any holiday from this panel",
 ];
+const extras = [
+  "Seven models to flick, throw and tip over",
+  "Laptop · Knoxville’s weather, sun and moon",
+  "PC · the fifth rebuild has a screw left over",
+  "Browser · a game to play",
+  "Rocket · counts down to real launches",
+  "Checkerboard wipe on home game days",
+  "Five clicks knock the logo off",
+  "Activity chart plays the Game of Life",
+  "Portrait falls asleep after a minute",
+  "404 page with a visitor",
+  "mw.help() lists console commands",
+  "Weather, launches and games from /today.json",
+];
 function FeatureGroup({
   items,
   title,
@@ -178,6 +193,7 @@ function Checklist({ story }: { story?: StorySession }) {
           "Inspect daily counts with hover, touch, or arrow keys",
         ]}
       />
+      <FeatureGroup title="In preview · Extras" items={extras} />
       <FeatureGroup title="In preview · Holidays" items={festive} />
       <FeatureGroup title="In preview · Navigation" items={navigation} />
       <FeatureGroup title="In preview · Projects" items={projects} />
@@ -709,6 +725,15 @@ export default function TuningPanel({
           id="pane-2"
           aria-labelledby="tab-2"
           hidden={tab !== 2}
+        >
+          <ExtraControls story={story} />
+        </div>
+        <div
+          className={s.body}
+          role="tabpanel"
+          id="pane-3"
+          aria-labelledby="tab-3"
+          hidden={tab !== 3}
         >
           <Checklist story={story} />
         </div>

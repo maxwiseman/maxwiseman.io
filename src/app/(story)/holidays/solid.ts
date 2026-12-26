@@ -31,8 +31,6 @@ export function solid(rows: Art): Scene {
       );
       return m;
     },
-    rig: 0,
-    duration: 0,
     maxRotation: 24,
     yaw: -0.4,
     pitch: 0.2,

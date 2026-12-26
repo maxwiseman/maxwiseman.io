@@ -1,3 +1,4 @@
+import { part } from "./channels";
 import { Mesh, spline, clamp, type Vertex } from "./mesh";
 
 const { sin, cos, abs, exp, hypot } = Math;
@@ -224,6 +225,7 @@ function head(mesh: Mesh) {
 }
 
 function headset(mesh: Mesh) {
+  const start = mesh.vertices.length;
   // Head pad, exposed adjustment rail and steel yoke.
   sweep(
     mesh,
@@ -329,6 +331,8 @@ function headset(mesh: Mesh) {
     1,
     () => 0.87,
   );
+  mesh.rig(start, part.head);
+  const lead = mesh.vertices.length;
   sweep(
     mesh,
     [
@@ -342,12 +346,15 @@ function headset(mesh: Mesh) {
     1,
     () => 0.92,
   );
+  mesh.rig(lead, part.lead);
 }
 
 export function portrait() {
   const mesh = new Mesh();
   shirt(mesh);
+  const neck = mesh.vertices.length;
   head(mesh);
+  mesh.rig(neck, part.head);
   headset(mesh);
   return mesh;
 }

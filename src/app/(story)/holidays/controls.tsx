@@ -13,6 +13,7 @@ import {
   chooseHoliday,
   chooseLook,
   surprise,
+  useChoice,
   useHoliday,
   useLook,
   type Choice,
@@ -43,22 +44,25 @@ function readLook(): Look {
 // Like the other settings, a saved choice only applies while the panel is
 // enabled. Everyone else follows the calendar.
 export function useHolidayChoice() {
-  const [choice, setChoice] = useState(readChoice);
+  // The console can start a party too, so the choice lives outside the panel.
+  const choice = useChoice();
   useEffect(() => {
-    try {
-      if (choice === "auto") localStorage.removeItem(key);
-      else localStorage.setItem(key, choice);
-    } catch {}
-    chooseHoliday(choice);
-  }, [choice]);
-  useEffect(() => {
+    const saved = readChoice();
+    if (saved !== "auto") chooseHoliday(saved);
     chooseLook(readLook());
     return () => {
       chooseHoliday("auto");
       chooseLook("model");
     };
   }, []);
-  return [choice, setChoice] as const;
+  function choose(next: Choice) {
+    try {
+      if (next === "auto") localStorage.removeItem(key);
+      else localStorage.setItem(key, next);
+    } catch {}
+    chooseHoliday(next);
+  }
+  return [choice, choose] as const;
 }
 
 const notes: Record<

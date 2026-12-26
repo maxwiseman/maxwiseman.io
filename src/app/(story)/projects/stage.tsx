@@ -22,14 +22,10 @@ function createStage() {
   const meshes = new Map<number, Mesh>();
   const pose: Pose = {
     index: 0,
-    rig: 0,
     yaw: 0,
     pitch: 0,
     turn: 0,
     size: 1,
-    action: 0,
-    time: 0,
-    motion: false,
     columns: 88,
     entrance: 1,
   };

@@ -1,6 +1,8 @@
-// The fourth joint component selects a vertex motion. The other three carry
-// a local pivot, an offset in the exploded view, or an emission parameter.
+// The fourth joint component names a part of a model, so a toy can cut it out
+// and move it. The other three carry a pivot, an offset in the exploded view,
+// or a place in a row.
 export const part = {
+  body: 0,
   lid: 1,
   sun: 2,
   panel: 3,
@@ -12,10 +14,15 @@ export const part = {
   card: 9,
   question: 10,
   rocket: 11,
-  plume: 12,
-  smoke: 13,
-  trace: 14,
-  substrate: 15,
-  pin: 16,
-  chipCover: 17,
+  monitor: 12,
+  trace: 13,
+  substrate: 14,
+  pin: 15,
+  chipCover: 16,
+  core: 17,
+  key: 18,
+  head: 19,
+  platform: 20,
+  sky: 21,
+  lead: 22,
 } as const;

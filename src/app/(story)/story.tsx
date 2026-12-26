@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Countdown } from "./countdown";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
 import { Header, Arrow } from "./header";
@@ -10,13 +11,13 @@ import {
   currentHoliday,
   currentLook,
   lendStage,
-  surprise,
   useHoliday,
   useLook,
   type Look,
 } from "./holidays/today";
 import { defaults, trackHeight } from "./lattice/settings";
 import { mount } from "./lattice/playback";
+import { scenes } from "./lattice/scenes";
 import s from "./story.module.css";
 
 const chapters = [
@@ -37,6 +38,12 @@ const actions = [
   "Flip the flashcard",
   "Launch the rocket",
 ] as const;
+// Models learn to play once the page is up. Until then a click turns the page.
+const learn = () =>
+  import("./lattice/toys").then(
+    ({ lessons }) => lessons,
+    () => undefined,
+  );
 const last = chapters.length - 1;
 
 // Holiday models are only downloaded on a holiday. If that fails, the
@@ -172,6 +179,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
             With GLASS Operator, we can replay data from past tests so operators
             can practice.
           </p>
+          <Countdown />
           <Link href="/projects" className={s.projects}>
             See projects <Arrow />
           </Link>
@@ -187,6 +195,7 @@ export function Story({ percent }: { percent: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<ReturnType<typeof mount>>();
   const [guest, setGuest] = useState<Guest>();
+  const [taught, setTaught] = useState(false);
   useEffect(() => {
     let current: ReturnType<typeof mount> | undefined,
       takeBack: (() => void) | undefined,
@@ -196,6 +205,7 @@ export function Story({ percent }: { percent: number }) {
       current = mount(
         track.current!,
         canvas.current!,
+        scenes,
         setIndex,
         setInteractive,
         { ...defaults },
@@ -204,6 +214,11 @@ export function Story({ percent }: { percent: number }) {
       setGuest(first);
       setController(current);
       takeBack = lendStage(current.invite);
+      void learn().then((lessons) => {
+        if (left || !lessons) return;
+        current?.teach(lessons);
+        setTaught(true);
+      });
     }
     const today = currentHoliday();
     if (today) void greet(today, currentLook()).then(begin);
@@ -228,24 +243,17 @@ export function Story({ percent }: { percent: number }) {
       stale = true;
     };
   }, [controller, holiday, look]);
-  const liftoff = useRef<number | undefined>(undefined);
-  useEffect(() => () => clearTimeout(liftoff.current), []);
   function jump(target: number) {
     controller?.jump(target);
   }
   function activate() {
     // The player handles clicks on a toy.
-    if (toy) return;
-    if (!interactive || index === 0) jump((index + 1) % chapters.length);
-    else if (index === last) {
-      // Once the rocket clears the page, the holiday takes over the sky.
-      clearTimeout(liftoff.current);
-      liftoff.current = window.setTimeout(surprise, 1850);
-    }
+    if (!toy) jump((index + 1) % chapters.length);
   }
   const [stage, subject] = chapters[index]!;
   const opening = index === 0 ? guest : undefined;
-  const toy = interactive ? opening?.action : undefined;
+  const trick = index === 0 ? opening?.action : taught && actions[index];
+  const toy = (interactive && trick) || undefined;
   useStoryDebug(controller, stage, interactive);
   return (
     <div
@@ -268,7 +276,7 @@ export function Story({ percent }: { percent: number }) {
             className={s.figure}
             data-figure=""
             data-toy={toy && ""}
-            aria-label={interactive ? (toy ?? actions[index]) : "Next chapter"}
+            aria-label={toy ?? (index ? "Next chapter" : actions[0])}
             aria-describedby="model-subject"
             onClick={activate}
           >

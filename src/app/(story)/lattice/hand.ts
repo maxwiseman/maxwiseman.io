@@ -24,6 +24,8 @@ export function createHand(
     vx: 0,
     vy: 0,
     active: false,
+    held: false,
+    quiet: 0,
     dark: false,
     spin: 0,
     view: [0, 0],
@@ -121,6 +123,7 @@ export function createHand(
       input.time = time;
       input.dark = isDark();
       input.active = !!here;
+      input.held = dragging;
       if (here) [input.x, input.y] = here;
       const speed = (i: 0 | 1) =>
         here && before && dt ? (here[i] - before[i]) / dt : 0;

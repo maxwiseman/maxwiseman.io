@@ -44,6 +44,7 @@ export function Header({ home }: { home?: () => void }) {
             : undefined
         }
         className={s.logo}
+        data-logo=""
         aria-label="Max Wiseman home"
       >
         <svg

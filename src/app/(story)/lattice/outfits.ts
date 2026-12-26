@@ -531,8 +531,6 @@ export function dressed(id: HolidayId): Scene {
       add(mesh);
       return mesh;
     },
-    rig: 0,
-    duration: 0,
     maxRotation: 6,
     yaw: 0,
     pitch: 0,

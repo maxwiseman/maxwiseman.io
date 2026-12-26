@@ -13,7 +13,7 @@ import {
   tube,
   within,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 const w = 392,
   h = 262;

@@ -13,7 +13,7 @@ import {
   tube,
   turned,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 // It hangs from the middle of the beam.
 const pivot: V3 = [0, -296, 0];

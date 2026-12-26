@@ -10,8 +10,7 @@ export function chip() {
 
   m.rig(0, part.substrate);
 
-  // Fold the leads around the package. The four sides share a pulse
-  // that travels clockwise around the pins.
+  // Fold the leads around the package, numbered clockwise.
   for (let i = 0; i < 12; i++) {
     const x = (i - 5.5) * 47;
     for (const sign of [-1, 1]) {
@@ -31,7 +30,9 @@ export function chip() {
     for (let j = 0; j < 4; j++) {
       const x = -238 + i * 122,
         y = -238 + j * 122;
+      const core = m.vertices.length;
       box(m, x, y, 31, 108, 108, 3, (i + j) % 2 ? 0.38 : 0.56);
+      m.rig(core, part.core, i, j);
     }
   }
 

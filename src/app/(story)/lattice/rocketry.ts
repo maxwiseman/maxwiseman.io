@@ -2,6 +2,11 @@ import { part } from "./channels";
 import { Mesh } from "./mesh";
 import { box, frame, stroke } from "./parts";
 
+// Two illustrative channels for the monitor.
+export const telemetry = [
+  [0, 0, 1, 1, 5, 8, 5, 6, 4, 5, 3, 4, 2, 2, 1, 0, 0, 0],
+  [0, 1, 1, 1, 1, 6, 6, 6, 5, 5, 4, 4, 4, 4, 4, 1, 1, 0],
+] as const;
 export function rocketry() {
   const m = new Mesh();
   // Test stand with open lattice bracing and walkways.
@@ -75,23 +80,6 @@ export function rocketry() {
   }
 
   m.rig(rocket, part.rocket);
-  const exhaust = m.vertices.length;
-  m.lathe(18, (u, c, s) => [c, u, s, 0.82 - u * 0.46], 18);
-  m.rig(exhaust, part.plume);
-  for (let i = 0; i < 16; i++) {
-    const puff = m.vertices.length;
-    m.lathe(
-      9,
-      (u, c, s) => [
-        c * Math.sin(u * Math.PI),
-        Math.cos(u * Math.PI),
-        s * Math.sin(u * Math.PI),
-        0.56 + 0.32 * s,
-      ],
-      12,
-    );
-    m.rig(puff, part.smoke, i / 16, i % 2 ? 1 : -1, Math.sin(37 * i));
-  }
   // Foreground monitor with two illustrative telemetry traces.
   const start = m.vertices.length;
   box(m, 167, 229, 210, 52, 157, 57, 0.8);
@@ -101,11 +89,9 @@ export function rocketry() {
   for (const y of [117, 187, 261]) box(m, 59, y, 262, 288, 6, 0, 0.34);
   frame(m, 22, 72, 220, 369, 243, 13, 0.74);
   for (let j = 0; j < 9; j++) box(m, 98 + j * 24, 109, 219, 10, 52, 1, 0.69);
-  const traces = m.vertices.length;
-  for (let i = 0; i < 2; i++) {
-    const data = i
-      ? [0, 1, 1, 1, 1, 6, 6, 6, 5, 5, 4, 4, 4, 4, 4, 1, 1, 0]
-      : [0, 0, 1, 1, 5, 8, 5, 6, 4, 5, 3, 4, 2, 2, 1, 0, 0, 0];
+  m.rig(start, part.monitor);
+  telemetry.forEach((data, i) => {
+    const line = m.vertices.length;
     for (let j = 1; j < data.length; j++) {
       const y = 180 + i * 89;
       stroke(
@@ -119,8 +105,8 @@ export function rocketry() {
         0.95,
       );
     }
-  }
-  m.rig(traces, part.trace);
+    m.rig(line, part.trace, i);
+  });
   for (let i = start; i < m.vertices.length; i += 4) {
     m.vertices[i] = m.vertices[i]! * 0.87 + 98;
     m.vertices[i + 1] = m.vertices[i + 1]! * 0.87 + 52;

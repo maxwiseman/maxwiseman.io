@@ -1,5 +1,5 @@
 import type { Mesh } from "../../lattice/mesh";
-import { block, type V3 } from "./kit";
+import { block, type V3 } from "../../lattice/kit";
 
 export const message = [
   "###...##.##...#...#",

@@ -2,12 +2,17 @@
 
 import {
   memo,
+  useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
 import { type Activity, activityLevels } from "./activity";
+import { onLife } from "../extras/signals";
+import type { grow, News } from "./life";
 import s from "./experience.module.css";
 
 const dateLabel = new Intl.DateTimeFormat("en-US", {
@@ -143,6 +148,33 @@ export function Calendar({ days }: { days: Activity[] }) {
   // contrast only after combining the two equally weighted signals.
   const levels = useMemo(() => activityLevels(days).map(Math.sqrt), [days]);
   const offset = new Date(days[0]!.date).getUTCDay();
+  // The darkest square in the legend is a button, for anyone who tries it.
+  const chart = useRef<HTMLDivElement>(null);
+  const game = useRef<ReturnType<typeof grow> | "starting">(undefined);
+  const [news, setNews] = useState<News>();
+  const play = useCallback(async () => {
+    if (game.current) {
+      if (game.current !== "starting") game.current.stop();
+      return;
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    game.current = "starting";
+    const { grow } = await import("./life");
+    if (!chart.current) return;
+    setActive(null);
+    setNews({ generation: 0, alive: 0 });
+    game.current = grow(chart.current, levels, setNews, () => {
+      game.current = undefined;
+      setNews(undefined);
+    });
+  }, [levels]);
+  useEffect(() => {
+    const quit = onLife(() => void play());
+    return () => {
+      quit();
+      if (game.current && game.current !== "starting") game.current.finish();
+    };
+  }, [play]);
   const usage = useMemo(() => {
     const known = days.filter((day) => day.tokens !== null);
     const last = known.at(-1);
@@ -158,7 +190,9 @@ export function Calendar({ days }: { days: Activity[] }) {
   // the second half drops below the first with its own weekday labels.
   return (
     <div
+      ref={chart}
       className={s.calendar}
+      data-alive={news && ""}
       role="group"
       aria-label="Daily GitHub contributions and AI tokens. Use arrow keys to explore dates."
       onBlur={(event) => {
@@ -219,16 +253,31 @@ export function Calendar({ days }: { days: Activity[] }) {
       </div>
       <div className={s.readout}>
         <div className={s.values}>
-          <span>50% GitHub</span>
-          <span>50% AI tokens</span>
+          <span>
+            {news
+              ? "Generation " + count.format(news.generation)
+              : "50% GitHub"}
+          </span>
+          <span>
+            {news ? count.format(news.alive) + " alive" : "50% AI tokens"}
+          </span>
         </div>
-        <span>{usage}</span>
-        <div className={s.scale} aria-hidden>
-          Less{" "}
-          {[0.09, 0.32, 0.55, 0.78, 1].map((opacity) => (
-            <i key={opacity} style={{ opacity }} />
-          ))}{" "}
-          More
+        <span>{news ? "Conway’s Game of Life" : usage}</span>
+        <div className={s.scale}>
+          <span aria-hidden>Less</span>
+          {[0.09, 0.32, 0.55, 0.78].map((opacity) => (
+            <i key={opacity} style={{ opacity }} aria-hidden />
+          ))}
+          <button
+            type="button"
+            aria-label={
+              news ? "End the Game of Life" : "Start Conway’s Game of Life"
+            }
+            onClick={() => void play()}
+          >
+            <i />
+          </button>
+          <span aria-hidden>More</span>
         </div>
       </div>
     </div>

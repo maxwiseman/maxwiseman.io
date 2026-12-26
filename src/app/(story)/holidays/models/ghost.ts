@@ -15,7 +15,7 @@ import {
   tube,
   within,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 const sides = 78,
   rows = 34,

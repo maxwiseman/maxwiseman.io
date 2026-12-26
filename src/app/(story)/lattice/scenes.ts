@@ -9,8 +9,6 @@ import type { Toy } from "./toy";
 
 export type Scene = Camera & {
   build: () => Mesh;
-  rig: number;
-  duration: number;
   maxRotation?: number;
   // A model that moves its own vertices and answers the pointer. `build`
   // gives the same model at rest.
@@ -20,8 +18,6 @@ export type Scene = Camera & {
 
 export const laptopScene = {
   build: laptop,
-  rig: 1,
-  duration: 1950,
   yaw: -0.48,
   pitch: 0.54,
   x: 500,
@@ -30,8 +26,6 @@ export const laptopScene = {
 };
 export const towerScene = {
   build: tower,
-  rig: 2,
-  duration: 3050,
   yaw: 0.73,
   pitch: 0.31,
   x: 500,
@@ -39,13 +33,10 @@ export const towerScene = {
   scale: 0.965,
 };
 
-// Rig IDs select shader animations independently of chapter order.
 export const scenes: readonly Scene[] = [
   // The portrait is a shallow relief. Keep the camera near its original view.
   {
     build: portrait,
-    rig: 0,
-    duration: 0,
     maxRotation: 6,
     yaw: 0,
     pitch: 0,
@@ -55,8 +46,6 @@ export const scenes: readonly Scene[] = [
   },
   {
     build: chip,
-    rig: 6,
-    duration: 2360,
     yaw: -0.46,
     pitch: 0.46,
     x: 490,
@@ -67,8 +56,6 @@ export const scenes: readonly Scene[] = [
   towerScene,
   {
     build: browser,
-    rig: 3,
-    duration: 2560,
     yaw: -0.47,
     pitch: 0.34,
     x: 496,
@@ -77,8 +64,6 @@ export const scenes: readonly Scene[] = [
   },
   {
     build: flashcards,
-    rig: 4,
-    duration: 2200,
     yaw: -0.64,
     pitch: 0.4,
     x: 490,
@@ -87,8 +72,6 @@ export const scenes: readonly Scene[] = [
   },
   {
     build: rocketry,
-    rig: 5,
-    duration: 3570,
     yaw: 0.31,
     pitch: 0.17,
     x: 455,

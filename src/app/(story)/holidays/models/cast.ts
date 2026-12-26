@@ -98,8 +98,6 @@ export function guest(id: HolidayId, look: Look): Guest {
               },
               toy: make,
               spins,
-              rig: 0,
-              duration: 0,
               maxRotation: 38,
             },
             subject,

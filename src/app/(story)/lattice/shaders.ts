@@ -1,146 +1,20 @@
-import { part } from "./channels";
 // The depth pass stores ink coverage and camera-space depth in the two
 // channels of a small texture. Its resolution depends on lattice pitch only.
 export const meshVertex = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 vertex;
-layout(location=1) in vec4 joint;
 uniform vec2 camera;
 uniform vec3 framing;
-uniform float clock;
-uniform float action;
-uniform float motion;
-uniform int scene;
 out float ink;
 mat2 rotate(float a){
   float c=cos(a), s=sin(a);
   return mat2(c,s,-s,c);
 }
-float windowed(float t,float a,float b,float c,float d){
-  return smoothstep(a,b,t)*(1.-smoothstep(c,d,t));
-}
 void main(){
-  vec3 p=vertex.xyz;
   ink=vertex.w;
-  int part=int(joint.w);
-  vec2 view=camera;
-  float a=action;
-
-  if(scene==1){
-    float close=windowed(a,.02,.33,.51,.91);
-    if(part==${part.sun})p.x+=sin(clock*.52)*41.;
-    if(part==${part.sun} || part==${part.lid}){
-      vec2 hinge=vec2(116.,-197.);
-      p.yz=hinge+rotate(-1.785*close)*(p.yz-hinge);
-    }
-    p.y-=close*148.;
-    view.y+=.25*close;
-  }
-  if(scene==2){
-    float open=windowed(a,.035,.39,.62,.955);
-    float pan=windowed(a,.0,.46,.54,1.);
-    if(part==${part.intake}){
-      p.xy=joint.xy+rotate(clock*1.12+a*6.283185)*(p.xy-joint.xy);
-      p.z+=415.*open;
-    }
-    if(part==${part.cooler}){
-      p.zy=joint.zy+rotate(-clock*1.38-a*6.283185)*(p.zy-joint.zy);
-      p.xy+=vec2(-479.,-40.)*open;
-    }
-    if(part==${part.panel})p+=joint.xyz*open;
-    p*=1.-.47*pan;
-    view+=vec2(.16,.06)*pan;
-  }
-  if(scene==3){
-    float t=mod(clock,4.8);
-    float over=windowed(t,1.1,1.82,2.26,3.04);
-    float down=windowed(t,1.85,2.,2.03,2.21);
-    float flip=windowed(a,.12,.36,.72,.99);
-    float tap=windowed(a,0.,.08,.13,.26);
-    if(part==${part.cursor}){
-      p.xy+=vec2(-66.,-56.)*max(over,windowed(a,0.,.06,.27,.5));
-      p.z-=max(down,tap)*56.;
-      p=mix(p,vec3(0.),smoothstep(0.,.27,flip));
-    }
-    if(part==${part.tag}){
-      p.z-=max(down,tap)*24.;
-      ink*=1.-max(down,tap)*.37;
-    }
-    if(part==${part.player}){
-      float jump=smoothstep(.39,.68,a);
-      p.x+=256.*(1.-2.*jump);
-      p.y-=212.*sin(3.14159*jump);
-    }
-    view.x+=3.141593*flip;
-    view.y-=.15*flip;
-    p.y+=56.*flip;
-  }
-  if(scene==4){
-    float flip=windowed(a,.08,.39,.58,.94);
-    float lift=windowed(a,0.,.25,.76,1.);
-    if(part==${part.question}){
-      float blink=windowed(mod(clock,3.8),2.55,2.67,2.71,2.88);
-      p.y=mix(p.y,joint.y,blink*.94);
-    }
-    if(part==${part.question} || part==${part.card}){
-      p.yz=joint.yz+rotate(3.14159265*flip)*(p.yz-joint.yz);
-      p+=vec3(74.,-108.,150.)*lift;
-    }
-    view+=vec2(.39,-.29)*lift;
-    p.x+=60.*lift;
-  }
-  if(scene==5){
-    if(part==${part.trace}){
-      float d=fract(clock*.33-(p.x-115.)/320.);
-      ink*=1.-.68*windowed(d,.72,.87,.985,1.)*motion;
-    }
-    float wide=windowed(a,0.,.33,.71,1.);
-    float rise=pow(clamp((a-.12)/.57,0.,1.),2.3);
-    float distanceScale=1.-.72*smoothstep(.26,.72,a);
-    if(part==${part.smoke}){
-      float life=(a-.04-joint.x*.24)/.48;
-      if(life<=0.||life>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
-      float spread=(1.-pow(1.-life,2.))*292.;
-      p*=sqrt(life)*(94.+joint.z*36.);
-      p+=vec3(joint.y*(spread+joint.z*44.),317.-life*life*(146.+joint.z*95.),115.+joint.z*63.);
-      ink*=1.-smoothstep(.52,1.,life);
-    }
-    if(part==${part.rocket} || part==${part.plume}){
-      if(part==${part.plume}){
-        if(a<.125||a>.72){gl_Position=vec4(2.,2.,2.,1.);return;}
-        float wobble=sin(p.y*30.-a*160.);
-        p.xz*=37.*(1.-p.y)*(1.05+.22*wobble);
-        p.y=319.+p.y*min(388.,rise*1730.);
-        ink+=wobble*.13;
-      }
-      if(a<.735){
-        p.y-=321.;
-        p*=distanceScale;
-        p.y+=321.-rise*1720.;
-        p.x+=rise*149.;
-      }else{
-        float progress=smoothstep(.74,.97,a);
-        p.y+=96.*(1.-progress);
-        ink*=progress;
-      }
-    }
-    p*=1.-.41*wide;
-    p.y+=108.*wide;
-  }
-  if(scene==6){
-    float open=windowed(a,.02,.37,.62,.99);
-    if(part==${part.pin}){
-      float pulse=fract(clock*.28-joint.x/48.);
-      ink-=.55*windowed(pulse,0.,.06,.09,.19)*motion;
-    }
-    if(part==${part.substrate} || part==${part.pin})p.z-=242.*open;
-    if(part==${part.chipCover})p.z+=242.*open;
-    view.x-=.57*open;
-    p*=1.-.19*open;
-  }
-  vec3 model=p*.001;
-  model.xz=rotate(-view.x)*model.xz;
-  model.yz=rotate(-view.y)*model.yz;
+  vec3 model=vertex.xyz*.001;
+  model.xz=rotate(-camera.x)*model.xz;
+  model.yz=rotate(-camera.y)*model.yz;
   model*=framing.z;
   gl_Position=vec4(2.*(model.xy+framing.xy),-model.z,1.);
 }

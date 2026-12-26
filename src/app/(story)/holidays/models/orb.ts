@@ -17,7 +17,7 @@ import {
   unit,
   within,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 const radius = 234;
 // Split an icosahedron for the crystal triangles of the ball.

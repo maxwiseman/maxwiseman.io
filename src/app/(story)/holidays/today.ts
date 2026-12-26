@@ -51,10 +51,16 @@ function watch(listener: () => void) {
   };
 }
 export function chooseHoliday(next: Choice) {
-  const before = currentHoliday();
+  if (next === choice) return;
   choice = next;
-  if (currentHoliday() !== before) listeners.forEach((notify) => notify());
+  listeners.forEach((notify) => notify());
 }
+export const useChoice = () =>
+  useSyncExternalStore(
+    watch,
+    () => choice,
+    () => choice,
+  );
 
 export const currentLook = () => look;
 export function chooseLook(next: Look) {

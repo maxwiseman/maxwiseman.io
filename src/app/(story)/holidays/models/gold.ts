@@ -12,7 +12,7 @@ import {
   turned,
   within,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 // The rainbow lands behind the pot.
 const arch = { x: -118, y: 268, inner: 236, band: 37 };

@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { PageWipe } from "./page-wipe";
 import { DebugHost } from "./debug-host";
+import { Extras } from "./extras/extras";
 import { Festivities } from "./holidays/festivities";
 import { origin } from "./search";
 import s from "./story.module.css";
@@ -47,6 +48,7 @@ export default function StoryLayout({ children }: { children: ReactNode }) {
       <PageWipe>
         <DebugHost debugByDefault={debugByDefault}>{children}</DebugHost>
         <Festivities />
+        <Extras />
       </PageWipe>
     </div>
   );
