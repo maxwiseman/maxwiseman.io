@@ -2,7 +2,8 @@ import { Header } from "../header";
 import { experiencePage, metadataFor, StructuredData } from "../search";
 import { Calendar } from "./calendar";
 import { getContributions } from "./github";
-import tokenSnapshot from "./tokens.json";
+import codexSnapshot from "./tokens.json";
+import claudeSnapshot from "./claude-tokens.json";
 import { stack } from "./stack";
 import { Illustration } from "./illustration";
 import s from "./experience.module.css";
@@ -10,9 +11,13 @@ import s from "./experience.module.css";
 export const metadata = metadataFor(experiencePage);
 export const revalidate = 900;
 
-// The ChatGPT export omits zero-usage days. Later dates are still unknown.
-const tokenCounts: Record<string, number> = tokenSnapshot;
-const tokensThrough = Object.keys(tokenCounts).sort().at(-1)!;
+// Use OpenAI's daily buckets for Codex and only T3 Code's "claude" buckets.
+// Both snapshots omit inactive dates. Later dates are still unknown.
+const codex: Record<string, number> = codexSnapshot;
+const claude: Record<string, number> = claudeSnapshot;
+const tokensThrough = [...Object.keys(codex), ...Object.keys(claude)]
+  .sort()
+  .at(-1)!;
 
 export default async function Experience() {
   const github = await getContributions().catch((error) => {
@@ -21,7 +26,10 @@ export default async function Experience() {
   });
   const days = github?.map((day) => ({
     ...day,
-    tokens: day.date <= tokensThrough ? (tokenCounts[day.date] ?? 0) : null,
+    tokens:
+      day.date <= tokensThrough
+        ? (codex[day.date] ?? 0) + (claude[day.date] ?? 0)
+        : null,
   }));
   const total = days?.reduce((sum, day) => sum + day.contributions, 0);
 

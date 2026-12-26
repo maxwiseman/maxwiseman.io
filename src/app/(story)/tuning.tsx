@@ -189,7 +189,7 @@ function Checklist({ story }: { story?: StorySession }) {
         title="In preview · Experience"
         items={[
           "Technology grid",
-          "Activity · 50% GitHub / 50% ChatGPT token history",
+          "Activity · 50% GitHub / 50% Codex and Claude Code tokens",
           "Inspect daily counts with hover, touch, or arrow keys",
         ]}
       />
