@@ -2,9 +2,12 @@ import { part } from "./channels";
 import { Mesh } from "./mesh";
 import { box, frame } from "./parts";
 
+export const recline = 0.215;
 // An evening skyline on the display. Each ridge is a strip of triangles.
 export function wallpaper(m: Mesh) {
+  const sky = m.vertices.length;
   box(m, -312, -425, 2, 624, 340, 0, 0.11);
+  m.rig(sky, part.sky);
   const sun = m.vertices.length;
   box(m, 147, -374, 3, 70, 70, 0, 0.9);
   m.rig(sun, part.sun);
@@ -102,7 +105,7 @@ export function laptop() {
   for (let i = bg; i < m.vertices.length; i += 4)
     if (!m.joints[i + 3]) m.joints[i + 3] = part.lid;
   // Rotate the lid about its hinge, then attach the keyboard deck.
-  const angle = 0.215;
+  const angle = recline;
   for (let i = 0; i < m.vertices.length; i += 4) {
     const y = m.vertices[i + 1]!,
       z = m.vertices[i + 2]!;
@@ -123,10 +126,12 @@ export function laptop() {
         ? [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, 1, 1]
         : [1 + i * 0.2, ...Array<number>(12).fill(1), 2 - i * 0.2];
     let x = -322.5;
-    for (const width of widths) {
+    widths.forEach((width, j) => {
+      const key = m.vertices.length;
       box(m, x, 126, z, width * 43 - 15, 5, 22, 0.88, 0.85, 0.81);
+      m.rig(key, part.key, i, j);
       x += width * 43;
-    }
+    });
   }
   box(m, -118, 126, 295, 236, 6, 134, 0.83, 0.8);
   box(m, -106, 125, 283, 212, 1, 110, 0.4, 0.27);

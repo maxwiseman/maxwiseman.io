@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Countdown } from "./countdown";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
 import { Header, Arrow } from "./header";
-import type { HolidayId } from "./holidays/calendar";
+import type { Occasion } from "./holidays/calendar";
 import type { Guest } from "./holidays/models/cast";
 import {
   currentHoliday,
   currentLook,
   lendStage,
-  surprise,
   useHoliday,
   useLook,
   type Look,
 } from "./holidays/today";
 import { defaults, trackHeight } from "./lattice/settings";
 import { mount } from "./lattice/playback";
+import { scenes } from "./lattice/scenes";
+import type { Lesson } from "./lattice/toys";
+import { Score } from "./score";
 import s from "./story.module.css";
 
 const chapters = [
@@ -37,11 +40,17 @@ const actions = [
   "Flip the flashcard",
   "Launch the rocket",
 ] as const;
+// Models learn to play once the page is up. Until then a click turns the page.
+const learn = () =>
+  import("./lattice/toys").then(
+    ({ lessons }) => lessons,
+    () => undefined,
+  );
 const last = chapters.length - 1;
 
 // Holiday models are only downloaded on a holiday. If that fails, the
 // portrait opens the story as usual.
-const greet = (id: HolidayId | null, look: Look): Promise<Guest | undefined> =>
+const greet = (id: Occasion | null, look: Look): Promise<Guest | undefined> =>
   id
     ? import("./holidays/models/cast").then(
         ({ guest }) => guest(id, look),
@@ -61,6 +70,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
             <br />
             <span>University of Tennessee, Knoxville</span>
           </p>
+          <Score />
           <div className={s.contact}>
             <a href="https://github.com/maxwiseman">
               GitHub <Arrow />
@@ -172,6 +182,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
             With GLASS Operator, we can replay data from past tests so operators
             can practice.
           </p>
+          <Countdown />
           <Link href="/projects" className={s.projects}>
             See projects <Arrow />
           </Link>
@@ -187,6 +198,7 @@ export function Story({ percent }: { percent: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<ReturnType<typeof mount>>();
   const [guest, setGuest] = useState<Guest>();
+  const [lessons, setLessons] = useState<Lesson[]>();
   useEffect(() => {
     let current: ReturnType<typeof mount> | undefined,
       takeBack: (() => void) | undefined,
@@ -196,6 +208,7 @@ export function Story({ percent }: { percent: number }) {
       current = mount(
         track.current!,
         canvas.current!,
+        scenes,
         setIndex,
         setInteractive,
         { ...defaults },
@@ -204,6 +217,11 @@ export function Story({ percent }: { percent: number }) {
       setGuest(first);
       setController(current);
       takeBack = lendStage(current.invite);
+      void learn().then((learned) => {
+        if (left || !learned) return;
+        current?.teach(learned);
+        setLessons(learned);
+      });
     }
     const today = currentHoliday();
     if (today) void greet(today, currentLook()).then(begin);
@@ -228,24 +246,17 @@ export function Story({ percent }: { percent: number }) {
       stale = true;
     };
   }, [controller, holiday, look]);
-  const liftoff = useRef<number | undefined>(undefined);
-  useEffect(() => () => clearTimeout(liftoff.current), []);
   function jump(target: number) {
     controller?.jump(target);
   }
   function activate() {
     // The player handles clicks on a toy.
-    if (toy) return;
-    if (!interactive || index === 0) jump((index + 1) % chapters.length);
-    else if (index === last) {
-      // Once the rocket clears the page, the holiday takes over the sky.
-      clearTimeout(liftoff.current);
-      liftoff.current = window.setTimeout(surprise, 1850);
-    }
+    if (!toy) jump((index + 1) % chapters.length);
   }
   const [stage, subject] = chapters[index]!;
   const opening = index === 0 ? guest : undefined;
-  const toy = interactive ? opening?.action : undefined;
+  const trick = index === 0 ? opening?.action : lessons && actions[index];
+  const toy = (interactive && trick) || undefined;
   useStoryDebug(controller, stage, interactive);
   return (
     <div
@@ -267,8 +278,8 @@ export function Story({ percent }: { percent: number }) {
           <button
             className={s.figure}
             data-figure=""
-            data-toy={toy && ""}
-            aria-label={interactive ? (toy ?? actions[index]) : "Next chapter"}
+            data-toy={toy && !lessons?.[index]?.fixed ? "" : undefined}
+            aria-label={toy ?? (index ? "Next chapter" : actions[0])}
             aria-describedby="model-subject"
             onClick={activate}
           >

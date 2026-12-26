@@ -16,7 +16,7 @@ import {
   within,
   type Matrix,
   type V3,
-} from "./kit";
+} from "../../lattice/kit";
 
 // The hull from the tip of the dash, under the seat, to the top of the back.
 const hull = [

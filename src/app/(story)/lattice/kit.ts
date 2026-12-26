@@ -1,5 +1,5 @@
-import { clamp, Mesh, spline, tau, type Vertex } from "../../lattice/mesh";
-import type { Input, Toy } from "../../lattice/toy";
+import { clamp, Mesh, spline, tau, type Vertex } from "./mesh";
+import type { Input, Toy } from "./toy";
 
 // A toy is a mesh cut into parts. Every frame gives each part a place, then
 // writes the moved and relit vertices for the lattice to sample.
@@ -77,10 +77,11 @@ export type Part = {
   shown: boolean;
   warp?: Warp;
 };
+// A part cut from a finished model, with the pivot and channel it was given.
+export type Cut = Part & { joint: V3; channel: number; center: V3 };
 
 const lamp: V3 = [-0.5, -0.62, 0.605];
-export function puppet() {
-  const mesh = new Mesh();
+export function puppet(mesh = new Mesh()) {
   const parts: (Part & {
     start: number;
     end: number;
@@ -100,6 +101,41 @@ export function puppet() {
     const made = { at: still, ink: 1, shown: true, start, end, light, rim };
     parts.push(made);
     return made;
+  }
+  // Cut a finished model wherever its joints change. It keeps its own shading.
+  const cuts: Cut[] = [];
+  for (let i = 0, start = 0; i < mesh.joints.length; i += 4) {
+    const next = i + 4;
+    if (
+      next < mesh.joints.length &&
+      [0, 1, 2, 3].every((j) => mesh.joints[i + j] === mesh.joints[next + j])
+    )
+      continue;
+    const [x, y, z, channel] = mesh.joints.slice(i, next) as Vertex;
+    const middle = (axis: number) => {
+      let low = Infinity,
+        high = -Infinity;
+      for (let j = start + axis; j < next; j += 4) {
+        low = Math.min(low, mesh.vertices[j]!);
+        high = Math.max(high, mesh.vertices[j]!);
+      }
+      return (low + high) / 2;
+    };
+    const cut = {
+      at: still,
+      ink: 1,
+      shown: true,
+      joint: [x, y, z] as V3,
+      center: [middle(0), middle(1), middle(2)] as V3,
+      channel,
+      start,
+      end: next,
+      light: 0,
+      rim: 0,
+    };
+    parts.push(cut);
+    cuts.push(cut);
+    start = next;
   }
   function settle() {
     base = new Float32Array(mesh.vertices);
@@ -145,6 +181,13 @@ export function puppet() {
         at[3] = base![i + 3]!;
         p.warp?.(at, n);
         const [x, y, z, ink] = at as unknown as Vertex;
+        vertices[i] = m[0]! * x + m[1]! * y + m[2]! * z + m[3]!;
+        vertices[i + 1] = m[4]! * x + m[5]! * y + m[6]! * z + m[7]!;
+        vertices[i + 2] = m[8]! * x + m[9]! * y + m[10]! * z + m[11]!;
+        if (!p.light && !p.rim) {
+          vertices[i + 3] = clamp(ink * p.ink);
+          continue;
+        }
         const nx = normals[i]!,
           ny = normals[i + 1]!,
           nz = normals[i + 2]!;
@@ -160,9 +203,6 @@ export function puppet() {
           (ez < 0 ? -1 : 1) * (Math.sqrt(ex * ex + ey * ey + ez * ez) || 1);
         const lit = (ex * lamp[0] + ey * lamp[1] + ez * lamp[2]) / length;
         const edge = 1 - ez / length;
-        vertices[i] = m[0]! * x + m[1]! * y + m[2]! * z + m[3]!;
-        vertices[i + 1] = m[4]! * x + m[5]! * y + m[6]! * z + m[7]!;
-        vertices[i + 2] = m[8]! * x + m[9]! * y + m[10]! * z + m[11]!;
         vertices[i + 3] = clamp(
           (ink * (1 + glow * p.light * (0.45 - lit)) +
             (ink > 0 ? outline * p.rim * edge * edge * edge : 0)) *
@@ -173,35 +213,64 @@ export function puppet() {
   }
   return {
     part,
+    cuts,
+    named: (channel: number) => cuts.filter((cut) => cut.channel === channel),
     // Finish the toy with a function that poses the parts.
-    toy(pose: (input: Input) => void, tap: Toy["tap"]): Toy {
-      const input: Input = {
-        dt: 0,
-        time: 0,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        active: false,
-        dark: false,
-        spin: 0,
-        view: [0, 0],
-      };
+    toy(
+      // Return true once the model is back at rest and has nothing to do.
+      pose: (input: Input) => boolean | void,
+      tap?: Toy["tap"],
+      extra?: Pick<Toy, "key" | "lean">,
+    ): Toy {
+      let still = false;
       const frame = (now: Input) => {
-        pose(now);
+        still = pose(now) === true;
         draw(now.view, now.dark);
       };
-      frame(input);
+      frame(rest());
       return {
         mesh,
         get vertices() {
           return vertices;
         },
+        get still() {
+          return still;
+        },
         frame,
         tap,
+        ...extra,
       };
     },
   };
+}
+
+export const rest = (): Input => ({
+  dt: 0,
+  time: 0,
+  x: 0,
+  y: 0,
+  vx: 0,
+  vy: 0,
+  active: false,
+  held: false,
+  quiet: 0,
+  dark: false,
+  spin: 0,
+  view: [0, 0],
+});
+
+// Where a point on the model lands in the reader’s view, in the same units as
+// the pointer. The third number is how close it is.
+export function seen(
+  [x, y, z]: V3,
+  [yaw, pitch]: readonly [number, number],
+): V3 {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    u = Math.cos(pitch),
+    v = Math.sin(pitch);
+  const d = z * c - x * s;
+  return [x * c + z * s, y * u + d * v, d * u - y * v];
 }
 
 // Shapes. Ink is a number, or a function of where it lands on the surface.

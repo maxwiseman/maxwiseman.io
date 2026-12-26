@@ -16,7 +16,7 @@ import {
   tube,
   within,
   type Part,
-} from "./kit";
+} from "../../lattice/kit";
 
 // A feather grows up from its root and carries bands toward the tip.
 function feather(m: Mesh, length: number, width: number, bands: number[]) {

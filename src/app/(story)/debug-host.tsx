@@ -1,13 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { holidayNamed } from "./holidays/calendar";
+import { commands, type Commands } from "./extras/commands";
+import { occasionNamed } from "./holidays/calendar";
 import { currentHoliday } from "./holidays/today";
 import type { mount } from "./lattice/playback";
 
@@ -23,7 +26,7 @@ const Panel = dynamic(() => import("./tuning"), { ssr: false });
 
 declare global {
   interface Window {
-    mw?: { debug: () => void };
+    mw?: Commands;
   }
 }
 
@@ -62,9 +65,18 @@ export function DebugHost({
   // the panel position or tuning values. Closing it keeps the toggle handy.
   const [open, setOpen] = useState<boolean>();
   const enabled = debugByDefault || open !== undefined;
+  const router = useRouter();
+  const stage = useRef<StorySession>(undefined);
+  useEffect(() => {
+    stage.current = story;
+  }, [story]);
 
   useEffect(() => {
-    const tools = { debug: () => setOpen(true) };
+    const tools = commands(
+      () => stage.current,
+      () => setOpen(true),
+      router.push,
+    );
     window.mw = tools;
     if (!greeted) {
       const holiday = currentHoliday();
@@ -72,9 +84,11 @@ export function DebugHost({
         "%c" +
           signature +
           "%c\n\n" +
-          (holiday ? holidayNamed(holiday).greeting + "\n" : "") +
-          "Hey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations.",
+          (holiday ? occasionNamed(holiday).greeting + "\n" : "") +
+          "Hey, I’m Max. Want to see behind the scenes?\nRun %cmw.debug()%c to play with the models and animations, or %cmw.help()%c for more.",
         "font: bold 11px/1 monospace",
+        "",
+        "font-weight: bold",
         "",
         "font-weight: bold",
         "",
@@ -84,10 +98,10 @@ export function DebugHost({
     return () => {
       if (window.mw === tools) delete window.mw;
     };
-  }, []);
+  }, [router]);
 
   return (
-    <Session.Provider value={enabled ? setStory : null}>
+    <Session.Provider value={setStory}>
       {children}
       {enabled && <Panel story={story} open={open} setOpen={setOpen} />}
     </Session.Provider>

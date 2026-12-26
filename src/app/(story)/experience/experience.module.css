@@ -238,11 +238,38 @@
   aspect-ratio: 1;
   background: var(--ink);
 }
-.scale i:first-child {
+.scale span:first-child {
+  margin-right: 5px;
+}
+.scale span:last-child {
   margin-left: 5px;
 }
-.scale i:last-child {
-  margin-right: 5px;
+/* A small square with room around it for a finger. */
+.scale button {
+  position: relative;
+  display: grid;
+  width: 1em;
+}
+.scale button::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+.scale button i {
+  width: 100%;
+}
+.calendar[data-alive] .week button {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scale button:hover i {
+    animation: stir 0.52s steps(2) infinite;
+  }
+}
+@keyframes stir {
+  to {
+    transform: scale(0.4);
+  }
 }
 @media (max-width: 1060px) {
   .row {

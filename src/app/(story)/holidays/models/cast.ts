@@ -2,7 +2,7 @@ import type { Camera } from "../../lattice/mesh";
 import { dressed, outfitLabel } from "../../lattice/outfits";
 import type { Scene } from "../../lattice/scenes";
 import type { Toy } from "../../lattice/toy";
-import type { HolidayId } from "../calendar";
+import type { Occasion } from "../calendar";
 import type { Look } from "../today";
 import { bell } from "./bell";
 import { egg } from "./egg";
@@ -10,6 +10,7 @@ import { ghost } from "./ghost";
 import { gold } from "./gold";
 import { letter } from "./letter";
 import { orb } from "./orb";
+import { scoreboard } from "./scoreboard";
 import { sleigh } from "./sleigh";
 import { turkey } from "./turkey";
 
@@ -22,7 +23,7 @@ type Role = {
   // Dragging turns the camera, unless the toy uses the spin itself.
   spins?: boolean;
 };
-export const cast: Record<HolidayId, Role> = {
+export const cast: Record<Occasion, Role> = {
   valentines: {
     make: letter,
     view: { yaw: -0.3, pitch: 0.14, x: 500, y: 500, scale: 0.94 },
@@ -72,12 +73,18 @@ export const cast: Record<HolidayId, Role> = {
     action: "Drop the ball",
     spins: true,
   },
+  gameday: {
+    make: scoreboard,
+    view: { yaw: -0.16, pitch: 0.2, x: 500, y: 506, scale: 0.92 },
+    subject: "A football scoreboard under a pair of goalposts",
+    action: "Kick a field goal",
+  },
 };
 
 export type Guest = { scene: Scene; subject: string; action?: string };
 const ready = new Map<string, Guest>();
 // Keep one scene per role. The player compares them to notice a change.
-export function guest(id: HolidayId, look: Look): Guest {
+export function guest(id: Occasion, look: Look): Guest {
   const key = `${id} ${look}`;
   let found = ready.get(key);
   if (!found) {
@@ -98,8 +105,6 @@ export function guest(id: HolidayId, look: Look): Guest {
               },
               toy: make,
               spins,
-              rig: 0,
-              duration: 0,
               maxRotation: 38,
             },
             subject,

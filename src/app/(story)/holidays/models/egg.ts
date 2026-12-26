@@ -13,7 +13,7 @@ import {
   swell,
   tube,
   within,
-} from "./kit";
+} from "../../lattice/kit";
 
 const sides = 84;
 const top = -352,

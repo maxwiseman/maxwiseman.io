@@ -86,8 +86,17 @@ export const holidays = [
 ] as const;
 
 export type HolidayId = (typeof holidays)[number]["id"];
-export const holidayNamed = (id: HolidayId) =>
-  holidays.find((h) => h.id === id)!;
+
+// A home game is dressed up like a holiday, but it comes from the football
+// schedule instead of the calendar.
+const gameday = {
+  id: "gameday",
+  name: "Game day",
+  greeting: "It’s football time in Tennessee!",
+} as const;
+export type Occasion = HolidayId | typeof gameday.id;
+export const occasionNamed = (id: Occasion) =>
+  id === gameday.id ? gameday : holidays.find((h) => h.id === id)!;
 
 export function holidayOn(date: Date): HolidayId | null {
   for (const { id, days, start } of holidays)
@@ -100,7 +109,7 @@ export function holidayOn(date: Date): HolidayId | null {
 
 // The current season, or the next one if it has already passed this year.
 export function season(id: HolidayId, now: Date) {
-  const { days, start } = holidayNamed(id);
+  const { days, start } = holidays.find((h) => h.id === id)!;
   for (let year = now.getFullYear() - 1; ; year++) {
     const first = start(year);
     if (now < shift(first, days))

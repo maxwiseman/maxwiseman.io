@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import { previewSettings, type waveDefaults } from "./dev-settings";
+import { checkers, cutPage } from "./extras/checkers";
+import { gameToday } from "./live";
 import { palette } from "./palette";
 import "./page-wipe.css";
 
@@ -112,11 +114,7 @@ function wave(canvas: HTMLCanvasElement, settings: typeof waveDefaults) {
           );
       }
     }
-    line.push("100% 0");
-    document.documentElement.style.setProperty(
-      "--page-edge",
-      "polygon(" + line.join(",") + ")",
-    );
+    cutPage(line);
   };
 }
 
@@ -128,8 +126,10 @@ function begin(
 ): Wipe {
   const root = document.documentElement;
   const settings = previewSettings.wave;
-  const { duration } = settings;
-  const draw = wave(canvas, settings);
+  // Neyland Stadium’s end zones cross the page on a home game day.
+  const game = gameToday();
+  const duration = settings.duration * (game ? 1.35 : 1);
+  const draw = (game ? checkers : wave)(canvas, settings);
   root.dataset.wiping = "";
   canvas.hidden = false;
   let frame = 0;

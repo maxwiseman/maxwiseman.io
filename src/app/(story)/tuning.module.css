@@ -90,7 +90,7 @@
 }
 .tabs button {
   height: 41px;
-  flex: 1;
+  flex: 1 1 auto;
   position: relative;
 }
 .tabs button[aria-selected="true"] {
@@ -217,6 +217,31 @@
   margin-left: auto;
   font-size: 12px;
   font-weight: 400;
+}
+.facts {
+  margin: 0;
+  font-size: 12px;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+.facts dd {
+  margin: 0;
+  font-weight: 400;
+  text-align: right;
+}
+.extras {
+  padding-bottom: 14px;
+}
+.extras .test {
+  margin-top: 6px;
+}
+.extras a {
+  display: grid;
+  place-items: center;
 }
 .test:disabled {
   opacity: 0.4;

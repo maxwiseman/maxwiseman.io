@@ -64,7 +64,11 @@ export function browser() {
     m.vertices[i + 1] = m.vertices[i + 1]! * 1.7 + 418;
     m.vertices[i + 2] = -108 - m.vertices[i + 2]!;
   }
-  for (const x of [-188, 86, 342]) box(m, x - 154, 116, -129, 190, 38, 0, 0.9);
+  [-188, 86, 342].forEach((x, i) => {
+    const platform = m.vertices.length;
+    box(m, x - 154, 116, -129, 190, 38, 0, 0.9);
+    m.rig(platform, part.platform, i);
+  });
   const player = m.vertices.length;
   box(m, -55, 19, -133, 93, 94, 0, 0.88);
   for (const x of [-39, 3]) box(m, x, 43, -136, 16, 26, 0, 0.03);
@@ -144,6 +148,7 @@ export function flashcards() {
         box(m, x + 68, top + 40, z + 4, 307 - j * 37, 13, 3, 0.47);
         frame(m, x + 512, top, z + 6, 57, 57, 12, 0.78);
       }
+      m.rig(card, part.card, x + 317, y + 262, z - 16);
     } else {
       box(m, x, y, z - 32, 635, 525, 0, 0.22);
       frame(m, x, y, z - 33, 635, 525, 19, 0.87);
@@ -160,7 +165,7 @@ export function flashcards() {
           1,
           j === 0 ? 0.91 : 0.4,
         );
-      m.rig(card, part.card, 0, y + 262, z - 16);
+      m.rig(card, part.card, x + 317, y + 262, z - 16);
       const q = m.vertices.length;
       const question = [
         "011110",
@@ -188,7 +193,7 @@ export function flashcards() {
             );
         }),
       );
-      m.rig(q, part.question, 0, y + 262, z - 16);
+      m.rig(q, part.question, x + 317, y + 262, z - 16);
     }
   }
   return m;

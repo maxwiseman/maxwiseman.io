@@ -66,6 +66,9 @@ export const christmas: MakeShow = (pen) => {
       });
   }
 
+  // A flake never outruns the cursor, so a slow sweep can’t carry it away.
+  const gust = (wind: number, speed: number) =>
+    wind && 6 * wind * clamp(1 - speed / (0.7 * wind));
   function snowfall(dt: number) {
     const { pointer, cell, ground } = pen;
     const target = Math.round(
@@ -78,9 +81,9 @@ export const christmas: MakeShow = (pen) => {
     for (const f of flakes) {
       const d = Math.hypot(f.x - pointer.x, f.y - pointer.y);
       if (d < 150) {
-        const gust = (1 - d / 150) ** 2;
-        f.vx += pointer.vx * gust * 0.13;
-        f.vy += pointer.vy * gust * 0.09;
+        const near = (1 - d / 150) ** 2 * dt;
+        f.vx += gust(pointer.vx, f.vx) * near;
+        f.vy += gust(pointer.vy, f.vy) * near * 0.7;
       }
       const sway = 10 * Math.sin(clock * 1.2 + f.phase);
       f.vx += (breeze * (0.5 + f.near) + sway - f.vx) * Math.min(1, dt * 1.5);

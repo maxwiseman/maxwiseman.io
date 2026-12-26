@@ -1,4 +1,4 @@
-import type { HolidayId } from "../holidays/calendar";
+import type { Occasion } from "../holidays/calendar";
 import { Mesh, tau, type Vertex } from "./mesh";
 import { bell, point, portrait, sweep } from "./portrait";
 import type { Scene } from "./scenes";
@@ -490,8 +490,47 @@ function turkey(mesh: Mesh) {
   }
 }
 
+// Davy Crockett’s, by way of the Tennessee sideline.
+function coonskin(mesh: Mesh) {
+  sweep(
+    mesh,
+    [
+      [431, 128, -20, 20],
+      [462, 156, -10, 33],
+      [482, 214, 0, 36],
+      [490, 282, 4, 31],
+      [488, 336, 6, 12],
+    ],
+    0.84,
+    (u, c, s) => (Math.sin(u * 27) > 0 ? 0.9 : 0.26) + 0.08 * c + 0.04 * s,
+    40,
+  );
+  const start = mesh.vertices.length;
+  turned(
+    mesh,
+    [
+      [12, 98, 0.92],
+      [8, 112, 0.92],
+      [-8, 116, 0.92],
+      [-14, 116, 0.92],
+      [-15, 114, 0.4],
+      [-34, 114, 0.34],
+      [-52, 110, 0.42],
+      [-70, 101, 0.34],
+      [-86, 86, 0.42],
+      [-99, 64, 0.34],
+      [-107, 34, 0.42],
+      [-109, 0, 0.36],
+    ],
+    // Fur, brushed back.
+    (c, s, i) =>
+      i < 4 ? 0 : 0.17 * Math.sin(c * 19 + s * 11 + i * 2.1) + 0.1 * c,
+  );
+  wear(mesh, start, { x: 327, y: 138, lean: 0.17, tip: 0.05 });
+}
+
 const wardrobe: Record<
-  HolidayId,
+  Occasion,
   { add: (mesh: Mesh) => void; label: string; scale: number }
 > = {
   valentines: {
@@ -514,14 +553,15 @@ const wardrobe: Record<
   },
   christmas: { add: santa, label: "a Santa hat", scale: 0.79 },
   "new-year": { add: party, label: "a striped party hat", scale: 0.69 },
+  gameday: { add: coonskin, label: "a coonskin cap", scale: 0.8 },
 };
 
-export const outfitLabel = (id: HolidayId) => wardrobe[id].label;
+export const outfitLabel = (id: Occasion) => wardrobe[id].label;
 
 // Step back from the portrait to leave room for the hat. The shoulders stay
 // where they were, so the squares only have to climb.
-const fitted = new Map<HolidayId, Scene>();
-export function dressed(id: HolidayId): Scene {
+const fitted = new Map<Occasion, Scene>();
+export function dressed(id: Occasion): Scene {
   const ready = fitted.get(id);
   if (ready) return ready;
   const { add, scale } = wardrobe[id];
@@ -531,8 +571,6 @@ export function dressed(id: HolidayId): Scene {
       add(mesh);
       return mesh;
     },
-    rig: 0,
-    duration: 0,
     maxRotation: 6,
     yaw: 0,
     pitch: 0,

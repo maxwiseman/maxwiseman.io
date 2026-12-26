@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  holidayNamed,
+  occasionNamed,
   holidays,
   season,
   upcoming,
-  type HolidayId,
+  type Occasion,
 } from "./calendar";
 import { hideEggs, useFoundEggs } from "./eggs";
 import { eggs } from "./sprites";
@@ -13,6 +13,7 @@ import {
   chooseHoliday,
   chooseLook,
   surprise,
+  useChoice,
   useHoliday,
   useLook,
   type Choice,
@@ -43,26 +44,29 @@ function readLook(): Look {
 // Like the other settings, a saved choice only applies while the panel is
 // enabled. Everyone else follows the calendar.
 export function useHolidayChoice() {
-  const [choice, setChoice] = useState(readChoice);
+  // The console can start a party too, so the choice lives outside the panel.
+  const choice = useChoice();
   useEffect(() => {
-    try {
-      if (choice === "auto") localStorage.removeItem(key);
-      else localStorage.setItem(key, choice);
-    } catch {}
-    chooseHoliday(choice);
-  }, [choice]);
-  useEffect(() => {
+    const saved = readChoice();
+    if (saved !== "auto") chooseHoliday(saved);
     chooseLook(readLook());
     return () => {
       chooseHoliday("auto");
       chooseLook("model");
     };
   }, []);
-  return [choice, setChoice] as const;
+  function choose(next: Choice) {
+    try {
+      if (next === "auto") localStorage.removeItem(key);
+      else localStorage.setItem(key, next);
+    } catch {}
+    chooseHoliday(next);
+  }
+  return [choice, choose] as const;
 }
 
 const notes: Record<
-  HolidayId,
+  Occasion,
   { model: string; hint: string; surprise: string }
 > = {
   valentines: {
@@ -105,6 +109,12 @@ const notes: Record<
     model: "The pointer is a lamp. Drag to spin the ball, or click to drop it.",
     hint: "Click the page to launch a shell. On December 31, the countdown starts by itself ten seconds before midnight.",
     surprise: "Count down from ten",
+  },
+  gameday: {
+    model:
+      "The board has the real score. Click where you want to kick a field goal.",
+    hint: "Swipe across the crowd to start the wave, or click the page to throw them a football.",
+    surprise: "Take the goalposts to the river",
   },
 };
 
@@ -158,10 +168,10 @@ export function HolidayControls({
       {option("auto", "Follow the calendar")}
       {option("off", "Off")}
       <p>
-        {choice === "auto" && active
-          ? `${holidayNamed(active).name} is on now. `
+        {active === "gameday" || (choice === "auto" && active)
+          ? `${occasionNamed(active).name} is on now. `
           : ""}
-        {holidayNamed(next.id).name} is next, on {format.format(next.first)}.
+        {occasionNamed(next.id).name} is next, on {format.format(next.first)}.
       </p>
       <h3 className={s.category}>Introduction</h3>
       {(

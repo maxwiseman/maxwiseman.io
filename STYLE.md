@@ -142,7 +142,7 @@ Scroll moves the camera within each chapter. Crossing a chapter boundary starts 
 
 - Turn the model **60° over 0.9 viewport heights**. Limit the relief portrait to **6°**. Use a **90% speed ramp**. The first quarter of a full turn rotates about 7°, halfway gives 30° and the last quarter starts at about 53°. Keep mouse tilt subtle, up to **3.3°** horizontally.
 - Use a **750 ms morph**. Let neighboring rows depart slightly apart, follow shallow arcs and settle together. Discard scroll input during the morph. As soon as the model settles, accept the next movement, even from the same continuous gesture.
-- Start with grid density and square size at **100%**. Keep idle motion on. Spin the fans, move the cursor, blink the question mark or refresh the trace. Save the larger animations for a click, tap or keyboard activation.
+- Start with grid density and square size at **100%**. Keep idle motion on. Spin the fans, move the cursor, blink the question mark or refresh the trace. Let parts give under the pointer. Save the larger animations for a click, tap or keyboard activation.
 - Match nearby regions between models where possible. A laptop hinge can become the vertical edge of the PC. Avoid routing every square through the center.
 - Keep the type anchored. Change the stage and story once per boundary. A short opacity change is sufficient.
 - Reverse from the currently visible positions when the reader changes direction. On a large jump go directly to the requested chapter. Never queue a succession of missed transitions.
@@ -158,7 +158,7 @@ Use a **5 px** square pitch for screenshots. Begin with a small square landscape
 
 Use a **700 ms** upward wipe between pages and for manual theme changes. Keep each cell stationary. Grow and shrink squares along an uneven front. Most of the wave stays fine, with the largest marks close to its center. Ease in and out. Keep part of the page visible throughout. Respect the reduced motion preference.
 
-The draggable, resizable debug panel uses the same paper, ink, spacing and rules. Separate editable Controls and Holidays from the Checklist. Show the current build’s features and keep pending items distinct. Keep the panel hidden on production visits until explicitly opened.
+The draggable, resizable debug panel uses the same paper, ink, spacing and rules. Separate editable Controls, Holidays and Extras from the Checklist. Show the current build’s features and keep pending items distinct. Keep the panel hidden on production visits until explicitly opened.
 
 ## 10. Résumé
 
@@ -180,12 +180,25 @@ A holiday is a guest on the page. It brings one model for the introduction, one 
 - **Name it at a glance.** Judge the silhouette at phone size first, with no label. The hats remain in the debug panel, where each one is geometry added to the portrait.
 - **Light it for the paper.** A lit surface takes smaller squares on white and larger ones on black. Eyes stay dark in both, so a face never turns into a negative.
 - **Leave the scroll alone.** A sideways drag spins the model, and it winds back to face the reader. A vertical swipe always scrolls the page.
-- **Keep the words calm.** Weather shrinks to nothing as it comes within **28 px** of text, a control or a screenshot. Only a surprise the reader asked for may cross the words, and only briefly.
+- **Keep the words calm.** Weather shrinks to nothing as it comes within **28 px** of text, a control or a screenshot. The game-day crowd stays in its seats, so it may sit in the margin below them. Only a surprise the reader asked for may cross the words, and only briefly.
 - **Stay sparse.** Aim for 5–15 drawings on screen, or up to 190 single squares of snow. Something should respond to the pointer, and nothing should need to be noticed.
 - **Invert over ink.** Blend the weather by difference so a square stays visible in front of a dark model and in both appearances.
 - **Rest for reduced motion.** Show the model at rest and keep the hidden eggs. Leave out everything that moves.
 
-## 13. Review before release
+## 13. Play and extras
+
+The models should feel like things on a desk. People will push them before they read anything, so each one needs to push back.
+
+- **Move real parts.** Flick a fan, press a key, throw a card. Give every part a spring, a limit and a place to return to. Cut the finished model apart rather than building a second one.
+- **Tell a little of the story.** A trick should belong to its chapter. The $200 PC has a screw left over. The laptop shows the sky over Knoxville.
+- **Hide it, then make it obvious.** An extra never asks for attention or blocks the way. Once someone sets it off, it should fill the space, react to the pointer and clean up after itself.
+- **Let it be stopped.** Clicking a link, pressing Escape or waiting always gets the page back. Skip extras with reduced motion.
+- **Only claim what’s true.** Count down to real launches with a confirmed time. Show the real sky and the real score. When a source is unavailable, show the ordinary model and say nothing.
+- **Rest when nobody is looking.** A settled model draws no frames. Load extras when they’re asked for.
+- **Fit letters to the squares.** Lettering on a model uses dots exactly two squares wide at desktop size, on a face that’s nearly square to the reader. Half a square of error turns an N into an H.
+- **Stay in the lattice.** Use upright squares in paper and ink, with no confetti colors, emoji, sound or badges.
+
+## 14. Review before release
 
 - [ ] The opening image belongs to Max. No part of the supplied poster appears on the page.
 - [ ] Every particle has four sharp corners and remains upright at every camera angle.
@@ -195,4 +208,5 @@ A holiday is a guest on the page. It brings one model for the introduction, one 
 - [ ] At 320 px, 390 px, tablet width, desktop width and 200% zoom, the model and copy remain separate throughout the transition.
 - [ ] The chapter remains understandable with the animation disabled. Fast scrolling and reversing do not strand the model between forms.
 - [ ] Every holiday reads in light and dark, and no weather touches the type.
+- [ ] Every toy settles where it started, and nothing leaves its canvas along the way.
 - [ ] The page has enough empty paper to let the eye move directly between the words and the object.

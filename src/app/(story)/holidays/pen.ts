@@ -32,7 +32,8 @@ type Stroke = {
   loud?: boolean;
 };
 
-export function createPen(canvas: HTMLCanvasElement) {
+// Name anything the squares may cross in `open`.
+export function createPen(canvas: HTMLCanvasElement, open = "[data-figure]") {
   const ctx = canvas.getContext("2d")!;
   const page = canvas.parentElement!;
   let words: (Text | Element)[] = [];
@@ -146,7 +147,7 @@ export function createPen(canvas: HTMLCanvasElement) {
     if (now - read > 600) {
       read = now;
       words = [
-        ...page.querySelectorAll("svg, img, input, button:not([data-figure])"),
+        ...page.querySelectorAll(`svg, img, input, button:not(${open})`),
       ];
       const text = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
       while (text.nextNode())
