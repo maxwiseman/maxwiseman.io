@@ -126,7 +126,9 @@ const navigation = [
 ];
 const festive = [
   "Eight holidays on the visitor’s own clock",
-  "A new hat on the portrait for each one",
+  "A moving 3D model opens the story on each one",
+  "Drag to spin, click for a trick",
+  "Or a hat on the portrait instead",
   "Squares keep clear of the words",
   "Rocket launch sets off a surprise",
   "Christmas · snow to plow and a sleigh",
@@ -137,7 +139,7 @@ const festive = [
   "Independence Day · fireworks and a finale",
   "Halloween · bats asleep in the header",
   "Thanksgiving · a turkey that runs away",
-  "Outfits and eggs only with reduced motion",
+  "Still models and eggs only with reduced motion",
   "Preview any holiday from this panel",
 ];
 function FeatureGroup({

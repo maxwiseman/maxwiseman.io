@@ -6,6 +6,10 @@ import { holidayOn, nextMidnight, type HolidayId } from "./calendar";
 // whatever their own clock says.
 export type Choice = "auto" | "off" | HolidayId;
 let choice: Choice = "auto";
+// Each holiday has its own model for the introduction. The panel can put a
+// hat on the portrait instead.
+export type Look = "model" | "costume";
+let look: Look = "model";
 let today: HolidayId | null | undefined;
 let midnight = 0;
 const listeners = new Set<() => void>();
@@ -52,9 +56,20 @@ export function chooseHoliday(next: Choice) {
   if (currentHoliday() !== before) listeners.forEach((notify) => notify());
 }
 
+export const currentLook = () => look;
+export function chooseLook(next: Look) {
+  if (next === look) return;
+  look = next;
+  listeners.forEach((notify) => notify());
+}
+
 // The pages are static, so the holiday appears once the browser takes over.
 export function useHoliday() {
   return useSyncExternalStore(watch, currentHoliday, () => null);
+}
+
+export function useLook() {
+  return useSyncExternalStore(watch, currentLook, currentLook);
 }
 
 const surprised = "lattice-holiday-surprise";

@@ -174,13 +174,16 @@ Use a 1200 × 630 white field with 64 px side margins. Align the MW mark and dom
 
 ## 12. Holidays
 
-A holiday is a guest on the page. It brings a hat for the portrait, one kind of weather and one surprise, then leaves without a trace. Build all three from the same upright squares, in paper and ink. Leave seasonal colors, emoji and music out.
+A holiday is a guest on the page. It brings one model for the introduction, one kind of weather and one surprise, then leaves without a trace. Build all three from the same upright squares, in paper and ink. Leave seasonal colors, emoji and music out.
 
-- **Dress the model.** Each outfit is geometry added to the portrait, so it turns with Max and arrives through the usual morph. Judge its silhouette at phone size first.
+- **Make a toy.** The model should notice the pointer before anyone clicks, then answer a click with one trick that takes about two seconds. Give its parts weight. Loose pieces arrive late, overshoot a little and settle.
+- **Name it at a glance.** Judge the silhouette at phone size first, with no label. The hats remain in the debug panel, where each one is geometry added to the portrait.
+- **Light it for the paper.** A lit surface takes smaller squares on white and larger ones on black. Eyes stay dark in both, so a face never turns into a negative.
+- **Leave the scroll alone.** A sideways drag spins the model, and it winds back to face the reader. A vertical swipe always scrolls the page.
 - **Keep the words calm.** Weather shrinks to nothing as it comes within **28 px** of text, a control or a screenshot. Only a surprise the reader asked for may cross the words, and only briefly.
 - **Stay sparse.** Aim for 5–15 drawings on screen, or up to 190 single squares of snow. Something should respond to the pointer, and nothing should need to be noticed.
 - **Invert over ink.** Blend the weather by difference so a square stays visible in front of a dark model and in both appearances.
-- **Rest for reduced motion.** Keep the outfit and the hidden eggs. Leave out everything that moves.
+- **Rest for reduced motion.** Show the model at rest and keep the hidden eggs. Leave out everything that moves.
 
 ## 13. Review before release
 

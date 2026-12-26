@@ -12,6 +12,8 @@ export type Pose = {
   index: number;
   rig?: number;
   turn: number;
+  // Drag from the reader, on top of the chapter’s own turn.
+  spin?: number;
   size: number;
   yaw: number;
   pitch: number;
@@ -81,8 +83,12 @@ export function gpu(
     const model = scenes[index]!.build(),
       kept = dispose.length,
       vao = array();
-    for (const [i, values] of [model.vertices, model.joints].entries()) {
-      attribute(i, buffer());
+    const vertices = buffer();
+    for (const [i, data, values] of [
+      [0, vertices, model.vertices],
+      [1, buffer(), model.joints],
+    ] as const) {
+      attribute(i, data);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer());
@@ -95,6 +101,7 @@ export function gpu(
     const owned = dispose.splice(kept);
     return {
       vao,
+      vertices,
       count: model.triangles.length,
       clear: () => owned.forEach((f) => f()),
     };
@@ -106,6 +113,12 @@ export function gpu(
   function forget(index: number) {
     models[index]?.clear();
     models[index] = undefined;
+  }
+  // Toys move on the CPU, a few thousand vertices at a time.
+  function move(index: number, vertices: Float32Array) {
+    const model = (models[index] ??= upload(index));
+    gl.bindBuffer(gl.ARRAY_BUFFER, model.vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
   }
   const particles = array(),
     pairs = buffer();
@@ -236,7 +249,7 @@ export function gpu(
     gl.bindVertexArray(model.vao);
     gl.uniform2f(
       camera,
-      view.yaw + p.turn + p.yaw * 0.84,
+      view.yaw + p.turn + (p.spin ?? 0) + p.yaw * 0.84,
       view.pitch + p.pitch * 0.84,
     );
     gl.uniform3f(
@@ -275,6 +288,7 @@ export function gpu(
   return {
     pose,
     prepare,
+    move,
     forget,
     fly: (t: number) => points(t),
     destroy: () => dispose.forEach((clear) => clear()),

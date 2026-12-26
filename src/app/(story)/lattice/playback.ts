@@ -6,6 +6,8 @@ import { scenes, type Scene } from "./scenes";
 import type { Mesh } from "./mesh";
 import { sample } from "./sample";
 import { advanceEntrance, cellScale } from "./entrance";
+import { createHand } from "./hand";
+import type { Toy } from "./toy";
 
 function software(canvas: HTMLCanvasElement, views: readonly Scene[]) {
   const ctx = canvas.getContext("2d")!;
@@ -75,7 +77,23 @@ export function mount(
     my = 0,
     clock = 0,
     pending = false;
+  // Toys on stage, by view. Each starts fresh when its model arrives.
+  const toys: (Toy | undefined)[] = [];
+  const hand = createHand(
+    button,
+    canvas,
+    () => views[pose.index],
+    () => !!toys[pose.index],
+    queue,
+  );
+  function retire(index: number) {
+    if (!toys[index]) return;
+    toys[index] = undefined;
+    engine.forget(index);
+  }
   function preference() {
+    // Reduced motion shows each toy at rest.
+    if (reduced.matches) toys.forEach((_, i) => retire(i));
     interactive(!!gl && !reduced.matches);
     queue();
   }
@@ -145,8 +163,22 @@ export function mount(
       if (pose.motion && settings.idle) clock += dt * 0.001;
       pose.time = pose.motion ? clock : 0;
     }
-    const { duration, rig } = views[shown]!;
+    const { duration, rig, toy: make, spins } = views[shown]!;
     pose.rig = rig;
+    const toy =
+      gl && pose.motion && make ? (toys[shown] ??= make()) : undefined;
+    if (toy && "move" in engine && (switched || flight < 0)) {
+      const input = hand.frame(switched ? 0 : dt / 1000, clock);
+      const { yaw: front, pitch: tip } = views[shown]!;
+      pose.spin = spins ? 0 : input.spin;
+      input.view = [
+        front + pose.turn + pose.spin + pose.yaw * 0.84,
+        tip + pose.pitch * 0.84,
+      ];
+      toy.frame(input);
+      engine.move(shown, toy.vertices);
+    }
+    if (!toy) pose.spin = 0;
     if (action >= 0 && time - action >= duration) action = -1;
     pose.action = action < 0 ? 0 : Math.max(0, (time - action) / duration);
     if (!initial && switched && pose.motion && "prepare" in engine) {
@@ -175,6 +207,7 @@ export function mount(
     if (
       pose.motion &&
       (pose.entrance < 1 ||
+        toy ||
         (rig !== 0 && gl && settings.idle) ||
         Math.abs(pose.turn - turn) +
           Math.abs(pose.yaw - yaw) +
@@ -205,7 +238,13 @@ export function mount(
     mx = my = 0;
     queue();
   }
-  function play() {
+  function play(event: MouseEvent) {
+    const toy = toys[pose.index];
+    if (toy) {
+      // Ignore the end of a drag, and wait for the squares to land.
+      if (flight < 0) toy.tap(...hand.at(event));
+      return;
+    }
     if (!gl || !pose.motion || !pose.rig || action >= 0) return;
     if (flight >= 0) pending = true;
     else action = performance.now();
@@ -232,6 +271,7 @@ export function mount(
   function replace(index: number, view?: Scene) {
     if (view) views[index] = view;
     else views.length = guest;
+    toys[index] = undefined;
     engine.forget(index);
     if (index === pose.index) stale = true;
     queue();
@@ -280,6 +320,7 @@ export function mount(
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
       button.removeEventListener("click", play);
+      hand.destroy();
       unwatch();
       reduced.removeEventListener("change", preference);
       engine.destroy();

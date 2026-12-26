@@ -70,7 +70,12 @@ function perform(canvas: HTMLCanvasElement, make: MakeShow) {
       );
     const keyboard = !event.detail;
     if (taken || keyboard || !getSelection()?.isCollapsed) return;
-    show.tap?.(event.clientX, event.clientY);
+    const { clientX: x, clientY: y } = event;
+    // A toy keeps its clicks too, unless something drifts in front of it.
+    const toy =
+      event.target instanceof Element && event.target.closest("[data-toy]");
+    if (toy && !show.catches?.(x, y)) return;
+    show.tap?.(x, y);
   }
   window.addEventListener("pointermove", follow, options);
   document.addEventListener("pointerleave", leave, options);

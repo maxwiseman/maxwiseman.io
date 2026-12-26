@@ -56,29 +56,36 @@ Reduced motion skips the wipe and the model animations.
 
 ## Holidays
 
-Eight holidays dress up the site on the visitor’s own clock. Their dates are in
+Eight holidays take over the site on the visitor’s own clock. Their dates are in
 `src/app/(story)/holidays/calendar.ts`, and `today.ts` checks them again at
-midnight. On any other day the browser never downloads the effects.
+midnight. On any other day the browser never downloads the models or effects.
 
-| Holiday | Dates | What to try |
-| --- | --- | --- |
-| Valentine’s Day | Feb 12–14 | Catch a heart, or click the page to draw one |
-| St. Patrick’s Day | Mar 16–17 | Find the clover with four leaves |
-| Easter | Good Friday to Monday | Find six eggs across the site, one in dark mode |
-| Independence Day | Jul 2–4 | Click to launch a shell |
-| Halloween | Oct 25–31 | Get close to a sleeping bat |
-| Thanksgiving | Wednesday to Sunday | Catch the turkey at the bottom of the page |
-| Christmas | Dec 18–26 | Plow the snow, or throw a snowball |
-| New Year’s | Dec 31–Jan 1 | Stay for the last ten seconds of the year |
+A moving model opens the story in place of the portrait. It follows the pointer,
+spins when dragged, and does a trick when clicked.
+
+| Holiday | Dates | Model | Around the page |
+| --- | --- | --- | --- |
+| Valentine’s Day | Feb 12–14 | A love letter that opens | Hearts to catch or draw |
+| St. Patrick’s Day | Mar 16–17 | A pot of gold and a rainbow to strum | One clover with four leaves |
+| Easter | Good Friday to Monday | An egg with someone inside | Six hidden eggs, one in dark mode |
+| Independence Day | Jul 2–4 | The Liberty Bell | Shells to launch |
+| Halloween | Oct 25–31 | A ghost that vanishes on the third click | Bats asleep at the top |
+| Thanksgiving | Wednesday to Sunday | A turkey that shows off | Leaves and a turkey to catch |
+| Christmas | Dec 18–26 | A sleigh that flies a loop | Snow to plow or throw |
+| New Year’s | Dec 31–Jan 1 | A crystal ball that drops | A countdown for the last ten seconds |
 
 Each one also has a surprise that follows the rocket launch in the last chapter.
-Open the debug panel and choose Holidays to preview any of them or turn them off.
-The choice is saved on that device and applies only while the panel is enabled.
+Open the debug panel and choose Holidays to preview any of them, turn them off, or
+put a hat on the portrait instead of showing the model. The choices are saved on
+that device and apply only while the panel is enabled.
 
-To add a holiday, give it dates in `calendar.ts`, an outfit in
-`lattice/outfits.ts`, a show in `holidays/party.tsx`, and a hint in
-`holidays/controls.tsx`. TypeScript points out whichever of the last three is
-missing. Drawings are rows of digits in `sprites.ts`, one for each square.
+Models live in `holidays/models`. Each one builds a mesh from named parts, then
+places those parts every frame with the springs and helpers in `kit.ts`. To add a
+holiday, give it dates in `calendar.ts`, a role in `models/cast.ts`, a hat in
+`lattice/outfits.ts`, a show in `holidays/party.tsx`, and notes in
+`holidays/controls.tsx`. TypeScript points out whichever of the last four is
+missing. Drawings around the page are rows of digits in `sprites.ts`, one for each
+square.
 
 ## Validation
 

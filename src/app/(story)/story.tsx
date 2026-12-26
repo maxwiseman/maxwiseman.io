@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
 import { Header, Arrow } from "./header";
+import type { HolidayId } from "./holidays/calendar";
+import type { Guest } from "./holidays/models/cast";
 import {
   currentHoliday,
+  currentLook,
   lendStage,
   surprise,
   useHoliday,
+  useLook,
+  type Look,
 } from "./holidays/today";
 import { defaults, trackHeight } from "./lattice/settings";
-import { dressed, outfitLabel } from "./lattice/outfits";
 import { mount } from "./lattice/playback";
 import s from "./story.module.css";
 
@@ -34,6 +38,16 @@ const actions = [
   "Launch the rocket",
 ] as const;
 const last = chapters.length - 1;
+
+// Holiday models are only downloaded on a holiday. If that fails, the
+// portrait opens the story as usual.
+const greet = (id: HolidayId | null, look: Look): Promise<Guest | undefined> =>
+  id
+    ? import("./holidays/models/cast").then(
+        ({ guest }) => guest(id, look),
+        () => undefined,
+      )
+    : Promise.resolve(undefined);
 const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 function Writing({ index, percent }: { index: number; percent: number }) {
@@ -172,34 +186,56 @@ export function Story({ percent }: { percent: number }) {
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [controller, setController] = useState<ReturnType<typeof mount>>();
+  const [guest, setGuest] = useState<Guest>();
   useEffect(() => {
-    const settings = { ...defaults };
+    let current: ReturnType<typeof mount> | undefined,
+      takeBack: (() => void) | undefined,
+      left = false;
+    function begin(first?: Guest) {
+      if (left) return;
+      current = mount(
+        track.current!,
+        canvas.current!,
+        setIndex,
+        setInteractive,
+        { ...defaults },
+        first?.scene,
+      );
+      setGuest(first);
+      setController(current);
+      takeBack = lendStage(current.invite);
+    }
     const today = currentHoliday();
-    const current = mount(
-      track.current!,
-      canvas.current!,
-      setIndex,
-      setInteractive,
-      settings,
-      today ? dressed(today) : undefined,
-    );
-    setController(current);
-    const takeBack = lendStage(current.invite);
+    if (today) void greet(today, currentLook()).then(begin);
+    else begin();
     return () => {
-      takeBack();
-      current.destroy();
+      left = true;
+      takeBack?.();
+      current?.destroy();
     };
   }, []);
   const holiday = useHoliday();
+  const look = useLook();
   useEffect(() => {
-    controller?.dress(holiday ? dressed(holiday) : undefined);
-  }, [controller, holiday]);
+    if (!controller) return;
+    let stale = false;
+    void greet(holiday, look).then((next) => {
+      if (stale) return;
+      setGuest(next);
+      controller.dress(next?.scene);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [controller, holiday, look]);
   const liftoff = useRef<number | undefined>(undefined);
   useEffect(() => () => clearTimeout(liftoff.current), []);
   function jump(target: number) {
     controller?.jump(target);
   }
   function activate() {
+    // The player handles clicks on a toy.
+    if (toy) return;
     if (!interactive || index === 0) jump((index + 1) % chapters.length);
     else if (index === last) {
       // Once the rocket clears the page, the holiday takes over the sky.
@@ -208,6 +244,8 @@ export function Story({ percent }: { percent: number }) {
     }
   }
   const [stage, subject] = chapters[index]!;
+  const opening = index === 0 ? guest : undefined;
+  const toy = interactive ? opening?.action : undefined;
   useStoryDebug(controller, stage, interactive);
   return (
     <div
@@ -229,14 +267,14 @@ export function Story({ percent }: { percent: number }) {
           <button
             className={s.figure}
             data-figure=""
-            aria-label={interactive ? actions[index] : "Next chapter"}
+            data-toy={toy && ""}
+            aria-label={interactive ? (toy ?? actions[index]) : "Next chapter"}
             aria-describedby="model-subject"
             onClick={activate}
           >
             <canvas ref={canvas} aria-hidden />
             <span id="model-subject" hidden>
-              {subject}
-              {index === 0 && holiday && ` and ${outfitLabel(holiday)}`}
+              {opening?.subject ?? subject}
             </span>
           </button>
         </main>
