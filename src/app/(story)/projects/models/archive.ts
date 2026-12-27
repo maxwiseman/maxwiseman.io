@@ -1,3 +1,4 @@
+import { cardstock, folio } from "./study-tools";
 import { stage, chalk } from "./lessons";
 import { agentCanvas } from "./agent-canvas";
 import { arcade, controls, gridGame } from "./arcade";
@@ -8,6 +9,24 @@ import { gear, football } from "./workshop";
 import { gift, cap, shirt, cards } from "./study";
 
 export const archiveModels = {
+  cardstock: {
+    build: cardstock,
+    yaw: -0.43,
+    pitch: 0.3,
+    x: 500,
+    y: 494,
+    scale: 1.05,
+    subject: "An index card file with three tabbed dividers and a brass pull",
+  },
+  folio: {
+    build: folio,
+    yaw: 0.3,
+    pitch: 0.12,
+    x: 500,
+    y: 514,
+    scale: 1.09,
+    subject: "Headphones around a folded page with a sound wave",
+  },
   stage: {
     build: stage,
     yaw: -0.38,

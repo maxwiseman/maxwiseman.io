@@ -1,3 +1,10 @@
+import cardMac from "./images/cardMac.webp";
+import cardLibrary from "./images/cardLibrary.webp";
+import cardQuiz from "./images/cardQuiz.webp";
+import cardStats from "./images/cardStats.webp";
+import folioPlayer from "./images/folioPlayer.webp";
+import folioRead from "./images/folioRead.webp";
+import folioVoices from "./images/folioVoices.webp";
 import stageTurn from "./images/stage-inertia.webp";
 import stageWheel from "./images/stage-circular.webp";
 import stageMath from "./images/stage-calculus.webp";
@@ -79,6 +86,13 @@ import library from "./images/library.webp";
 import games from "./images/games.webp";
 
 export const images = {
+  cardMac: { light: cardMac, dark: undefined },
+  cardLibrary: { light: cardLibrary, dark: undefined },
+  cardQuiz: { light: cardQuiz, dark: undefined },
+  cardStats: { light: cardStats, dark: undefined },
+  folioPlayer: { light: folioPlayer, dark: undefined },
+  folioRead: { light: folioRead, dark: undefined },
+  folioVoices: { light: folioVoices, dark: undefined },
   stageTurn: { light: stageTurn, dark: undefined },
   stageWheel: { light: stageWheel, dark: undefined },
   stageMath: { light: stageMath, dark: undefined },

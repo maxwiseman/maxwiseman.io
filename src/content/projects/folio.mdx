@@ -1,0 +1,38 @@
+---
+title: "Folio"
+description: "I wanted to listen to a textbook on the walk to class, interrupt it with a question and pick up where I left off."
+period: "Dec 2026"
+repo: "maxwiseman/folio"
+order: 97
+tech: ["Swift", "UIKit", "Vision", "Kokoro"]
+---
+
+I can get a fair bit of reading done on the walk to class, provided I don’t have to look at my phone.
+
+The problem with listening to a textbook is that I’m usually still thinking about the last sentence when the narrator is halfway through the next one. Sometimes I need to hear it again. Sometimes I have a question.
+
+I built Folio so I could do both with my phone in my pocket.
+
+## Back up a sentence
+
+On page three of the sample book, *The Physics of Sound*, the narrator defines a wavelength as the distance between two neighboring regions of maximum pressure. I might want to hear that again. Or I might want to ask what happens to that distance if the source starts vibrating twice as fast.
+
+With headphones and hands-free mode on, I can interrupt either way. Folio handles a replay itself. For a question, it can pull in the passage I was listening to, then resume the book after the answer.
+
+<Screens>
+  <Shot id="folioPlayer" caption="The sample book, paused on page three." alt="Folio’s player with the orange Physics of Sound cover, playback controls and hands-free mode switched off." />
+  <Shot id="folioRead" caption="The sentence I’m listening to." alt="The definition of wavelength highlighted in the extracted text with a tab for the original PDF." />
+  <Shot id="folioVoices" caption="Previewing narrators." alt="Heart and Michael are available offline alongside the installed iOS voices." />
+</Screens>
+
+## Paying for the question
+
+I didn’t want to pay for a live AI session all the way to class just in case I thought of something to ask.
+
+An installed iOS voice can read the PDF aloud. I also added two downloadable Kokoro voices that run on the phone. With Kokoro, I only keep audio for the current sentence and the next one. I can start listening without waiting for the whole chapter to become an audio file.
+
+The microphone starts off. Hands-free controls use on-device speech recognition where available. Local answers need a compatible iPhone with Apple Intelligence enabled and ready on iOS 26 or later.
+
+If I choose cloud answers and add my own API key, Folio opens a short Realtime session for each question. It sends the question as text, selected passages with page numbers and up to two recent exchanges. The PDF and the microphone audio stay on my phone.
+
+And for the bits of a physics textbook that really do need a picture, I can bookmark the sentence and open the original page when I get to class.
