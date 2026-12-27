@@ -1,0 +1,34 @@
+---
+title: "Cardstock"
+description: "I built a flashcard app for Mac, iPhone and iPad that can spot when I keep giving the right answer to the wrong question."
+period: "Dec 2026"
+repo: "maxwiseman/cardstock"
+order: 96
+tech: ["Swift", "SwiftUI", "AppKit", "SQLite"]
+---
+
+Suppose I’m studying geography and I keep saying that Vienna is the capital of Australia. I’d like to see the card for Austria, too.
+
+That’s one of my favorite bits of Cardstock. If I give an answer that matches exactly one other card’s answer twice in 30 days, **Compare Cards** puts the two side by side. I can look at what I mixed up and quiz myself on just that pair.
+
+<Shot id="cardMac" caption="The six example decks on the Mac. Each cover gives me a question to think about before I open it." alt="Cardstock’s Mac library with illustrated decks for astronomy, design, French, circuits, world capitals and calculus." />
+
+## Which attempts count?
+
+I might get both capitals right five times in a row because I’ve just seen them next to each other. I still want to find out whether I know them tomorrow.
+
+So I gave each way of studying a different job. **Practice** lets me flip through the cards without keeping score. **Quiz** keeps its own history. In **Write**, I have to come up with the answer myself, and I can overrule the checker if it gets my answer wrong.
+
+Only **Review** moves the due date. Once I’ve seen the answer, I decide how hard it was to recall. That means I can spend as long as I like on Austria and Australia without pushing either one out of my next scheduled review.
+
+<Screens>
+  <Shot id="cardLibrary" caption="The sample decks on iPhone." alt="Six pastel deck covers in the iPhone library, each showing a question and card count." />
+  <Shot id="cardQuiz" caption="Feedback on a simulated quiz." alt="A history quiz shows the definition of a republic below a correct answer." />
+  <Shot id="cardStats" caption="Simulated reviews by category." alt="A week of example history reviews broken down into key dates, people and vocabulary." />
+</Screens>
+
+## One question at a time
+
+I also wanted to be able to ask a coding agent to quiz me while I’m already working on my Mac. The tricky part was getting it to wait.
+
+I built a local MCP server that shares the app’s SQLite library. The agent can draw a single question with the answer hidden, wait for my reply and then check it. Recording the result takes a separate call after I confirm. Sometimes I just want to know if I got it right.
