@@ -15,6 +15,8 @@ export function solid(rows: Art): Scene {
       rows.forEach((row, j) =>
         [...row].forEach((ink, i) => {
           if (ink === ".") return;
+          // Small squares in the drawing become pale blocks, like a ribbon.
+          const pale = Number(ink) < 5;
           box(
             m,
             (i - columns / 2) * side,
@@ -23,9 +25,9 @@ export function solid(rows: Art): Scene {
             side,
             side,
             depth,
-            0.88,
-            0.5,
-            0.34,
+            pale ? 0.12 : 0.88,
+            pale ? 0.05 : 0.5,
+            pale ? 0.05 : 0.34,
           );
         }),
       );

@@ -56,9 +56,9 @@ Reduced motion skips the wipe and the model animations.
 
 ## Holidays
 
-Eight holidays take over the site on the visitor’s own clock. Their dates are in
-`src/app/(story)/holidays/calendar.ts`, and `today.ts` checks them again at
-midnight. On any other day the browser never downloads the models or effects.
+Eight holidays and my birthday take over the site on the visitor’s own clock.
+Their dates are in `src/app/(story)/holidays/calendar.ts`, and `today.ts` checks
+them again at midnight. On any other day the browser never downloads the models or effects.
 
 A moving model opens the story in place of the portrait. It follows the pointer,
 spins when dragged, and does a trick when clicked.
@@ -72,7 +72,11 @@ spins when dragged, and does a trick when clicked.
 | Halloween | Oct 25–31 | A ghost that vanishes on the third click | Bats asleep at the top |
 | Thanksgiving | Wednesday to Sunday | A turkey that shows off | Leaves and a turkey to catch |
 | Christmas | Dec 18–26 | A sleigh that flies a loop | Snow to plow or throw |
+| My birthday | Dec 29 | A cake with trick candles | Balloons, some carrying a present |
 | New Year’s | Dec 31–Jan 1 | A crystal ball that drops | A countdown for the last ten seconds |
+
+Nobody else knows whose cake it is, so `birthday.tsx` adds a line under the
+introduction that day.
 
 Each one also has a surprise that follows the rocket launch in the last chapter.
 Open the debug panel and choose Holidays to preview any of them, turn them off, or

@@ -77,6 +77,13 @@ export const holidays = [
     start: (year: number) => day(year, 12, 18),
   },
   {
+    id: "birthday",
+    name: "Max’s birthday",
+    greeting: "It’s my birthday!",
+    days: 1,
+    start: (year: number) => day(year, 12, 29),
+  },
+  {
     id: "new-year",
     name: "New Year’s",
     greeting: "Happy New Year!",

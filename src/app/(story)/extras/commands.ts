@@ -13,7 +13,12 @@ import {
 import { startLife } from "./signals";
 
 const letters = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
-const nicknames = { "4th": "july", fourth: "july", xmas: "christmas" };
+const nicknames = {
+  "4th": "july",
+  fourth: "july",
+  xmas: "christmas",
+  bday: "birthday",
+};
 const calm = "The models are holding still here.";
 const list = (names: string[]) => names.map((name) => `"${name}"`).join(", ");
 

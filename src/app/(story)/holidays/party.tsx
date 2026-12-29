@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { birthday } from "./balloons";
 import { halloween } from "./bats";
 import type { Occasion } from "./calendar";
 import { stPatricks } from "./clovers";
@@ -21,6 +22,7 @@ const shows: Record<Occasion, MakeShow> = {
   halloween,
   thanksgiving,
   christmas,
+  birthday,
   "new-year": newYears,
   gameday,
 };

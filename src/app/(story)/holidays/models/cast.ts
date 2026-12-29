@@ -5,6 +5,7 @@ import type { Toy } from "../../lattice/toy";
 import type { Occasion } from "../calendar";
 import type { Look } from "../today";
 import { bell } from "./bell";
+import { cake } from "./cake";
 import { egg } from "./egg";
 import { ghost } from "./ghost";
 import { gold } from "./gold";
@@ -65,6 +66,13 @@ export const cast: Record<Occasion, Role> = {
     view: { yaw: 0.52, pitch: 0.24, x: 510, y: 520, scale: 0.86 },
     subject: "A sleigh full of presents with a teddy bear up front",
     action: "Fly the sleigh in a loop",
+  },
+  birthday: {
+    make: cake,
+    view: { yaw: 0, pitch: 0.3, x: 500, y: 520, scale: 0.96 },
+    subject:
+      "A birthday cake with five lit candles and the name Max on the side",
+    action: "Blow out the candles",
   },
   "new-year": {
     make: orb,

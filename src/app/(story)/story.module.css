@@ -190,6 +190,7 @@
 }
 .copy .countdown {
   color: var(--secondary-ink);
+  text-wrap: balance;
 }
 .countdown span {
   color: var(--ink);

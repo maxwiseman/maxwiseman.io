@@ -490,6 +490,49 @@ function turkey(mesh: Mesh) {
   }
 }
 
+// Cut from one strip of paper and taped at the back.
+function crown(mesh: Mesh) {
+  const start = mesh.vertices.length;
+  const points = 9;
+  const height = (a: number) => {
+    const t = ((a / tau) * points + 0.25) % 1;
+    return 62 + 74 * (1 - Math.abs(t * 2 - 1));
+  };
+  for (const inside of [false, true])
+    mesh.grid(points * 16, 14, (u, v) => {
+      const a = tau * u;
+      // Paper flares a little toward the points.
+      const y = 14 - v * height(a),
+        r = (inside ? 102 : 105) + 12 * v;
+      const band = y > -2 || (y < -22 && y > -31);
+      const edge = v > 0.93;
+      return [
+        r * Math.cos(a),
+        y,
+        r * Math.sin(a) * 0.9,
+        inside ? 0.5 : band || edge ? 0.94 : 0.2 + 0.12 * Math.cos(a),
+      ];
+    });
+  // A jewel under every point. They’re squares, naturally.
+  for (let i = 0; i < points; i++) {
+    const a = (tau * (i + 0.25)) / points;
+    const at = mesh.vertices.length;
+    blocks(mesh, [".#.", "###", ".#."], [0, 0, 0], 10, 3, 0.95);
+    for (let j = at; j < mesh.vertices.length; j += 4) {
+      const [x, y, z] = mesh.vertices.slice(j, j + 3) as [
+        number,
+        number,
+        number,
+      ];
+      const r = 114 + z;
+      mesh.vertices[j] = r * Math.cos(a) - x * Math.sin(a);
+      mesh.vertices[j + 1] = y - 60;
+      mesh.vertices[j + 2] = (r * Math.sin(a) + x * Math.cos(a)) * 0.9;
+    }
+  }
+  wear(mesh, start, { x: 327, y: 128, lean: 0.17, tip: 0.07 });
+}
+
 // Davy Crockett’s, by way of the Tennessee sideline.
 function coonskin(mesh: Mesh) {
   sweep(
@@ -552,6 +595,7 @@ const wardrobe: Record<
     scale: 0.72,
   },
   christmas: { add: santa, label: "a Santa hat", scale: 0.79 },
+  birthday: { add: crown, label: "a paper crown", scale: 0.78 },
   "new-year": { add: party, label: "a striped party hat", scale: 0.69 },
   gameday: { add: coonskin, label: "a coonskin cap", scale: 0.8 },
 };

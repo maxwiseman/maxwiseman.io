@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Birthday } from "./birthday";
 import { Countdown } from "./countdown";
 import { useStoryDebug } from "./debug-host";
 import { PageLink as Link } from "./page-wipe";
@@ -70,6 +71,7 @@ function Writing({ index, percent }: { index: number; percent: number }) {
             <br />
             <span>University of Tennessee, Knoxville</span>
           </p>
+          <Birthday />
           <Score />
           <div className={s.contact}>
             <a href="https://github.com/maxwiseman">

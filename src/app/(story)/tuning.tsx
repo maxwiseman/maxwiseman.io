@@ -126,13 +126,14 @@ const navigation = [
   "Both pages visible during the wipe",
 ];
 const festive = [
-  "Eight holidays on the visitor’s own clock",
+  "Eight holidays and my birthday on the visitor’s own clock",
   "A moving 3D model opens the story on each one",
   "Drag to spin, click for a trick",
   "Or a hat on the portrait instead",
   "Squares keep clear of the words",
   "Rocket launch sets off a surprise",
   "Christmas · snow to plow and a sleigh",
+  "My birthday · trick candles and balloons",
   "New Year’s · fireworks and a midnight countdown",
   "Valentine’s Day · hearts to catch",
   "St. Patrick’s Day · one four-leaf clover",

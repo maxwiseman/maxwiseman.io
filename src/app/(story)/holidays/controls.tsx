@@ -105,6 +105,12 @@ const notes: Record<
     hint: "Plow the snow at the bottom of the page, or click to throw a snowball.",
     surprise: "Send the sleigh",
   },
+  birthday: {
+    model:
+      "Swipe across the candles, or click to blow them all out. Keep trying.",
+    hint: "Click a balloon to pop it, or click the page to blow one up. Some have a present tied to them.",
+    surprise: "Let the balloons go",
+  },
   "new-year": {
     model: "The pointer is a lamp. Drag to spin the ball, or click to drop it.",
     hint: "Click the page to launch a shell. On December 31, the countdown starts by itself ten seconds before midnight.",
